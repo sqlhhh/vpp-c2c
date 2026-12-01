@@ -23,7 +23,7 @@ DOCUMENTATION GAPS (not resolved by this script):
   * D:8 labels the quota query GET; G:57 says POST. POST is used, with no fallback.
   * D:20-21 SET example out_voltage=30, out_freq=1; D:24 READ example cfgAcOutVol=40,
     cfgAcOutFreq=50. The read->write round trip is undocumented, so read values are NOT
-    sent back (changed 2026-11-29, CC; the first build passed them through).
+    sent back (the first build passed them through until November 29, 2026).
 KEEP VALUES (community prior art, not official): the SET body carries only `enabled` from
 the target; xboost=255, out_voltage=-1, out_freq=255 are the "leave unchanged" values used
 for this exact command by tolwi/hassio-ecoflow-cloud, devices/internal/delta2.py lines

@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/sqlhhh/vpp-c2c/actions/workflows/ci.yml/badge.svg)](https://github.com/sqlhhh/vpp-c2c/actions/workflows/ci.yml)
 
+> October 2026 project plan. Links in this copy point to the team materials in this repository. The [current guide](../README.md) covers the completed hardware demonstration.
+
 CCNY Grove School of Engineering · Senior Design II · Team 2
 
 Every Smart Inverter (SI) manufacturer runs its own cloud with its own API format,
@@ -35,7 +37,7 @@ is built. Lanes are split by protocol.
 | — | Register map data, setup page, evidence, demo runbook | Ali | `register_maps/solaredge.json`, `docs/setup.md`, `docs/evidence/` |
 | — | Entry point chaining the pull blocks | Shaoqin | `src/pipeline.py` |
 
-**Contracts** (authoritative over any older document, including the context skill):
+**Contracts** (authoritative over any earlier design document):
 `docs/block0_contract.md` (what the mock returns), `docs/team1_contract.md` §4 (the 11-field
 telemetry schema), `docs/command_contract.md` (the command schema and safety gate).
 
@@ -79,12 +81,7 @@ docs/     block0_contract.md, standards_mapping.md, team1_contract.md,
 
 ## Where the plan lives
 
-- **C2C Pipeline Build Guide** — one tab per person: Step 0, files, a worked example on real
-  captured data, "done when", who is waiting on you, dates. This is the task list.
-  https://claude.ai/code/artifact/bcab6a99-ab4f-46b6-b772-d7480c8ae393
-  (Markdown mirror: `docs/build_guide/`)
-- **Team handbook** (background only, superseded for tasks):
-  https://claude.ai/code/artifact/c738fe06-ff6b-464a-beb3-e1d4631714b6
-- **Build manual** — `VPP_C2C_BUILD_MANUAL.md`, Phases 0–10 with acceptance criteria
-- **Context skill** — `vpp-c2c-context` v2, authoritative over the binder; its Block 3 field map
-  and "23 tests" are stale — the contracts above win
+- [Original pipeline build guide](../docs/build_guide/README.md) with component owners, examples and handoffs.
+- [Current team handbook](../docs/TEAM_HANDBOOK.md) with the hardware results and rehearsal assignments.
+- [Build manual](../docs/VPP_C2C_BUILD_MANUAL.md) with Phases 0–10 and their acceptance criteria.
+- [Project specification](../docs/PROJECT_SPEC.md) with the original section numbering and field definitions.

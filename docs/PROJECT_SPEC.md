@@ -1,21 +1,3 @@
----
-name: vpp-c2c-context
-description: >
-  Master context document for the VPP (Virtual Power Plant) Cloud-to-Cloud
-  Solar Smart Inverter Integration Senior Design Project at CCNY. Load this
-  skill at the START of every new chat under this project folder. It provides
-  the full project background, system architecture, block diagram with
-  sub-unit detail, team assignments, deliverables, tech stack, all key
-  decisions, SI selection rationale, mock server internals, presentation
-  context, interview pitch, and current build status so new chats have
-  complete context instantly with zero re-explaining needed.
-  ALWAYS use this skill when the user says "continue the project", "what did
-  we decide", "remind me of the architecture", "who owns what", "what is our
-  stack", "next step", or starts any conversation about cloud-to-cloud,
-  SolarEdge API, mock server, MQTT, Smart Inverter, VPP, DERMS, pipeline,
-  or senior design project.
----
-
 # VPP — Cloud-to-Cloud Smart Inverter Integration
 ## Senior Design Project · CCNY Grove School of Engineering
 ### v2 (2026-07-06) — adds §20 binder-corrections + §21 build-manual pointer; semester structure clarified
@@ -471,7 +453,7 @@ the API key returns nothing. This is why the mock server was built.
 | `Network_Diagram.pptx` | ✅ DONE | Native PPT network diagram, 9 swim lanes, vector |
 | `C2C_Block_Diagram.pptx` | ✅ DONE | 6-slide PPT block diagram with sub-units |
 | `CloudToCloud_TechSpec.docx` | ✅ DONE | Full tech spec, 10 sections, SI terminology updated |
-| `SKILL.md` | ✅ DONE | This context file |
+| `PROJECT_SPEC.md` | ✅ DONE | Original architecture, field definitions and team responsibilities |
 | `auth.py` | ⏳ NEXT | Gina's Block 1 — not yet built |
 | `poller.py` | ⏳ PLANNED | Gina's Block 2 |
 | `normalizer.py` | ⏳ PLANNED | Gina's Block 3 |
@@ -623,33 +605,18 @@ TLS port 8883 · 5-min polling · 60-min success criterion
 
 ---
 
-## 19. Quick Reference — What to Say in New Chats
+## 19. Where to find each part of the project
 
-| What you want | What to say |
-|---|---|
-| Build auth.py | "Build the auth module for Block 1 — Gina's work" |
-| Build poller.py | "Build the polling engine for Block 2 — Gina's work" |
-| Build normalizer.py | "Build the data normalizer for Block 3 — Gina's work" |
-| Build mqtt_publisher.py | "Build the MQTT publisher for Block 4 — Matthew's work" |
-| Set up AWS IoT Core | "Set up AWS IoT Core broker for Block 5 — Matthew's work" |
-| Set up InfluxDB | "Set up the InfluxDB time-series database for Block 5 — Mahedi's work" |
-| Build Grafana dashboard | "Build the Grafana dashboard for Block 5 — Mahedi's work" |
-| Update project docs | "Update the gantt chart / network diagram / tech spec" |
-| Continue from here | "Load the SKILL.md context and continue the project" |
-| Explain any block | "Explain Block X in detail" → refer to Section 5 |
-| Who owns what | Refer to Section 6 team table |
-| Next thing to build | `auth.py` (Gina, Block 1) — first unbuilt file |
-
-
+The original block interfaces are in §5, the team roles in §6 and the build inventory in §10. For the demonstrated EcoFlow pipeline and current rehearsal roles, see the [team handbook](TEAM_HANDBOOK.md).
 
 ---
 
 ## 20. Binder Corrections (v2) — THE binder.pdf contains errors; THIS FILE WINS
 
 The Chapter 1–3 binder was partly written by teammates without full project context.
-When any document disagrees with this skill, **the skill is authoritative**. Known binder errors:
+The team recorded these corrections to the planning binder:
 
-| # | Binder error | Correct (per this skill) |
+| # | Binder error | Project specification |
 |---|---|---|
 | B1 | Uses "DERs" everywhere incl. title | **Smart Inverters (SIs)** — professor's explicit rule (§1) |
 | B2 | Hardware = "GTB400 microinverter" | Purchase open — same SI as Team 1; modelled platform SolarEdge (§7) |
@@ -664,11 +631,4 @@ When any document disagrees with this skill, **the skill is authoritative**. Kno
 
 ## 21. Build Manual (v2)
 
-The full step-by-step execution plan lives in **VPP_C2C_BUILD_MANUAL.md** (same folder as this
-skill in Downloads; also ~/vpp_c2c/). Structure: Part 0 goal · Part 1 ratings+corrections ·
-Part 2 AI-agent session workflow + Definition of Done · Part 3 Phases 0–10 (each with owner,
-steps, acceptance criteria, and a ready-to-paste agent prompt) · Part 4 risk register ·
-Part 5 session bootstrap card.
-
-**Session pattern:** load this skill + state "Phase N, Step N.M" from the manual + your role.
-**Current next action:** Phase 0, Step 0.2 — bootstrap the GitHub repo (0.1's conflicts were resolved by the PM on 2026-07-06).
+The [build manual](VPP_C2C_BUILD_MANUAL.md) records the original phase owners, acceptance checks, semester schedule and risk register. The [repository guide](../README.md) covers the tested system and final report outline.

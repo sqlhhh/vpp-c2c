@@ -75,7 +75,7 @@ UTF-8 JSON, one object per reading. **Identical schema both sides** — only `da
 | Field | Type | Unit | Required | Notes |
 |---|---|---|---|---|
 | `site_id` | string | — | yes | same value both teams for the same inverter |
-| `data_source` | string | — | yes | Team 2: `mock` or `live` (per `SKILL.md` §5). Team 1: `modbus_gateway` |
+| `data_source` | string | — | yes | Team 2: `mock` or `live` (per `PROJECT_SPEC.md` §5). Team 1: `modbus_gateway` |
 | `utc_timestamp` | string | ISO-8601 `Z` | yes | **UTC always.** Time of the *reading*, not of publishing |
 | `stale` | bool | — | yes | true = cached value re-served after a fetch failure |
 | `solar_power_w` | number | W | yes | AC output |
@@ -133,7 +133,7 @@ UTF-8 JSON, one object per reading. **Identical schema both sides** — only `da
 These are Team 2's blockers, in priority order. Item 3 is the one that can quietly sink us.
 
 1. **Which inverter model was bought?** Decides whether our path ever sees non-zero watts, and
-   which vendor cloud API Block 0 is swapped to in Phase 9. → `SKILL.md` §7 still says
+   which vendor cloud API Block 0 is swapped to in Phase 9. → `PROJECT_SPEC.md` §7 still says
    "SolarEdge Home Hub USE5700H" and must be rewritten to match reality.
 2. **One physical unit shared, or two units of the same model?** One shared unit is what makes
    Phase 8.6 meaningful — two acquisition paths, one device, and the gap between the curves

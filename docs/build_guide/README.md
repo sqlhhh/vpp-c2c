@@ -1,12 +1,14 @@
-# Build guide sources
+# Original pipeline build guide
 
-Markdown for the six tabs of the Claude Doc **C2C Pipeline Build Guide**
-(https://claude.ai/code/artifact/bcab6a99-ab4f-46b6-b772-d7480c8ae393), in tab order.
-The doc is the live copy; edit there, then mirror here before re-exporting.
+These are the September design assignments. For the completed EcoFlow pipeline and this semester’s presentation roles, start with the [current team guide](../TEAM_HANDBOOK.md).
 
-Re-export the PDF (needs a venv with `playwright markdown` and `playwright install chromium`;
-on this WSL the nss/nspr libs come from a conda env, see LD_LIBRARY_PATH):
+| Chapter | Original assignment |
+| --- | --- |
+| [Overview](0_overview.md) | Pipeline and handoffs |
+| [Shaoqin](1_shaoqin.md) | Contracts and integration |
+| [Ali](2_ali.md) | Verification and evidence |
+| [Gina](3_gina.md) | Authentication, polling and normalization |
+| [Matthew](4_matthew.md) | MQTT delivery |
+| [Mahedi](5_mahedi.md) | Database and dashboard |
 
-    LD_LIBRARY_PATH=<nsslibs>/lib <venv>/bin/python build.py   # -> "Pipeline & Assignments.pdf"
-
-The claude.ai PDF export drops the tabs and does not render mermaid; that is why this exists.
+Edit the Markdown chapters in this directory. To export them together, install the Python packages `playwright` and `markdown`, run `playwright install chromium`, then run `python build.py` from this directory.

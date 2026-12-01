@@ -1,6 +1,6 @@
 # VPP Cloud-to-Cloud Pipeline — Complete Build Manual
-### From project setup to working demo · Step-by-step, AI-agent-ready
-*Prepared 2026-07-06 for Shaoqin Li (PM). Source of truth: `vpp-c2c-context` SKILL.md. Binder used as reference only (contains errors — see Part 1).*
+### From project setup to the working demo
+*Prepared July 6, 2026 for Shaoqin Li (PM). This manual records the original design. Read the [team handbook](TEAM_HANDBOOK.md) for the tested pipeline and the [project specification](PROJECT_SPEC.md) for the original block definitions.*
 
 ---
 
@@ -30,23 +30,23 @@ on Team 1 hardware for anything Team 2 is graded on.
 
 | Asset | Score | Verdict |
 |---|---|---|
-| SKILL.md context file | **9/10** | Excellent: precise architecture, ownership, decisions, pitch. Missing: repo layout/URL, session workflow, semester dates conflict with binder. |
-| Binder (THE binder.pdf) | **6/10** | Ch1 research is solid, but it contradicts the skill on hardware, storage, roles, terminology, and specs (below). Fix before any professor re-read. |
+| PROJECT_SPEC.md | **9/10** | Excellent: precise architecture, ownership, decisions, pitch. Missing: repo layout/URL, session workflow, semester dates conflict with binder. |
+| Binder (THE binder.pdf) | **6/10** | Ch1 research is solid, but it contradicts the specification on hardware, storage, roles, terminology, and specs (below). Fix before any professor re-read. |
 | Project design itself | **8.5/10** | Simulation-first + vendor-agnostic blocks is genuinely strong senior-design architecture. Gaps: standards claim vs implementation, no CI, no Team 1 interface contract, latency spec worded wrong. |
 
-## 1.2 Binder errors to correct (against SKILL.md = source of truth)
+## 1.2 Binder errors to correct (against PROJECT_SPEC.md = source of truth)
 
-| # | Binder says | Should say (per skill) | Where |
+| # | Binder says | Should say (per specification) | Where |
 |---|---|---|---|
 | B1 | "DERs / Distributed Energy Resources" throughout, incl. the TITLE | **Smart Inverters (SIs)** — professor's explicit instruction | Everywhere; retitle: "…Interoperability and Protocol Translation of **Smart Inverters**" |
-| B2 | Hardware = "GTB400 microinverter" | **Purchase open** — professor approved direct cloud pull+push 2026-09-22 (SMA/Victron/GoodWe); modelled platform SolarEdge (SKILL.md §7) | Ch2 Project Scope (p.16) |
+| B2 | Hardware = "GTB400 microinverter" | **Purchase open** — professor approved direct cloud pull+push 2026-09-22 (SMA/Victron/GoodWe); modelled platform SolarEdge (PROJECT_SPEC.md §7) | Ch2 Project Scope (p.16) |
 | B3 | Pipeline includes "Firebase storage" | **InfluxDB** (ThingSpeak standby) | Ch2 Project Scope (p.16) |
 | B4 | Mahedi = Cloud & MQTT lead; Matthew = Dashboard | RE-RESOLVED (PM, 2026-07-10): **Gina = Blocks 1+2+3 (auth+poller+normalizer); Matthew = Block 4 + Block 5 broker (AWS IoT Core); Mahedi = Block 5 DB + dashboard (InfluxDB + Grafana); Ali = Block 0 verify + docs/QA/presentation (non-coding)**. Fix binder Ch3 team table. |
 | B5 | SolarEdge vendor contact = SolaX email/phone/website | Real SolarEdge contact info (copy-paste error) | Ch3 vendors (p.28) |
-| B6 | Raspberry Pi 3 Model B+ | Skill says **Pi 4B 4GB** (and it's Team 1's item anyway — mark as Team 1 scope) | Ch3 parts list |
+| B6 | Raspberry Pi 3 Model B+ | Specification says **Pi 4B 4GB** (and it's Team 1's item anyway — mark as Team 1 scope) | Ch3 parts list |
 | B7 | "target latency 1–5 seconds" unqualified | Split into: **pipeline latency** (poll→dashboard, <5 s achievable) vs **data freshness** (real SolarEdge uploads every 15 min — vendor limit, not ours) | Ch2 specs |
 | B8 | Budget table: $250 budget, $851.35 total, "we have no other choice" | Reframe: **mock-first architecture means $0 hardware required for Team 2's deliverable**; inverter is optional stretch owned by Team 1 budget discussion | Ch3 budget |
-| B9 | Course EE 59866 / completion Dec 22, 2026 vs skill "EE 59868 Spring 2026, 13 weeks" | RESOLVED: Spring 2026 (Jan 25–May 25) = planning ✓ · Fall 2026 (Aug 25–**Dec 20**) = implementation | Skill §1/§11 + binder |
+| B9 | Course EE 59866 / completion Dec 22, 2026 vs specification "EE 59868 Spring 2026, 13 weeks" | RESOLVED: Spring 2026 (Jan 25–May 25) = planning ✓ · Fall 2026 (Aug 25–**Dec 20**) = implementation | Specification §1/§11 + binder |
 | B10 | Goal says "translate into IEEE 2030.5 / OpenADR" | Implementation normalizes to a **custom JSON schema**. Fix the *claim*: "normalized schema **aligned with IEEE 2030.5 / SunSpec field definitions** (mapping table in appendix)" + do Phase 4b below | Ch1 goal + Ch2 scope |
 
 **Priority: B1 (terminology) and B10 (standards claim) are professor-facing landmines. Fix first.**
@@ -59,7 +59,7 @@ on Team 1 hardware for anything Team 2 is graded on.
 | No local broker for dev | Mosquitto local first, AWS IoT after — decouples Block 4 dev from cloud setup | 5 |
 | IEEE 2030.5 claim unbacked | Standards mapping table (schema field ↔ 2030.5 resource ↔ SunSpec point) | 4b |
 | No Team 1 interface contract | One-page shared MQTT topic + schema contract, signed by both teams | 6b |
-| No failure-drill evidence | Scripted kill-tests with logged recovery (matches skill §16 patterns) | 8 |
+| No failure-drill evidence | Scripted kill-tests with logged recovery (matches specification §16 patterns) | 8 |
 | 60-min test undefined in detail | Soak-test script + pass/fail checklist + evidence capture | 8 |
 | No demo-day script | Demo runbook with pre-flight checklist and fallback narrative | 9 |
 
@@ -67,20 +67,12 @@ on Team 1 hardware for anything Team 2 is graded on.
 
 # PART 2 — Operating System for the Project (how to use this manual)
 
-## 2.1 The AI-agent workflow (how you'll actually execute)
+## 2.1 Working on a build step
 
-Every work session, whoever is working (you or a teammate) does this:
-
-1. **Bootstrap the session** — paste into the AI agent:
-   > Load skill: vpp-c2c-context. We are on Phase N, Step N.M of the build manual.
-   > My role is [PM/Ali/Gina/Matthew/Mahedi]. Repo state: [paste `git log --oneline -5`].
-   > Today's goal: [step name]. Constraints: Python 3.10+, no new dependencies without PM approval,
-   > all code must pass existing pytest suite.
-2. **Work the step** using the step's "Agent prompt" below as the opening instruction.
-3. **Gate before merge:** the step's Acceptance Criteria must ALL pass — paste the actual
-   terminal output into the PR description as evidence.
-4. **Close the loop:** update the skill's §10 file-status table and §19 "next thing to build"
-   so the next session bootstraps correctly. Commit as `docs: skill status update`.
+1. Find your phase, the component owner and the acceptance checks.
+2. Use Python 3.10 or newer. Discuss new dependencies with the project manager.
+3. Run the tests and attach the relevant output to the pull request.
+4. Update the component’s status in §10 of the project specification so the next teammate knows where to start.
 
 ## 2.2 Cadence & PM rituals (you, weekly)
 
@@ -95,15 +87,14 @@ Every work session, whoever is working (you or a teammate) does this:
 - [ ] pytest suite green locally AND in CI
 - [ ] `.env.example` updated if any new ENV var
 - [ ] Runbook line added: how to start/stop/verify the component in 1 command
-- [ ] Skill §10 table updated
+- [ ] Specification §10 table updated
 
 ---
 
 # PART 3 — The Build Plan, Phase by Phase
 
 > Timeline (confirmed): Fall implementation semester = **Aug 25 – Dec 20, 2026**. Summer (now)
-> is a head-start window. Each phase lists: Owner · Effort · Steps · Acceptance Criteria · Agent
-> prompt. Phases 0–8 are the graded pipeline. 9–10 are demo/docs. Stretch items marked ★.
+> is a head-start window. Each phase lists its owner, estimated effort, steps and acceptance checks. Phases 0–8 are the graded pipeline. 9–10 are demo/docs. Stretch items marked ★.
 >
 > **Calendar mapping (fall-only pace · summer head start moves everything left):**
 >
@@ -162,13 +153,9 @@ builds on a clean foundation.
 **Acceptance criteria:**
 - [ ] `git clone && pip install -r requirements.txt && pytest` → full suite green on a teammate's machine (69 as of 2026-09-26)
 - [ ] CI badge green on README
-- [ ] Corrected binder v2 saved; conflicts B4/B9 resolved and reflected in skill
+- [ ] Corrected binder v2 saved; conflicts B4/B9 resolved and reflected in specification
 - [ ] All 5 members have repo access and have cloned it
 
-**Agent prompt:**
-> Load skill vpp-c2c-context. Phase 0: create the repo skeleton exactly per the manual layout,
-> write .github/workflows/ci.yml for pytest on Python 3.10, write .gitignore and requirements.txt,
-> and migrate mock_server.py + tests. Do not modify mock server logic — the 52 mock-server tests must stay green.
 
 ---
 
@@ -191,17 +178,13 @@ builds on a clean foundation.
 - [ ] `block0_contract.md` merged — Gina has read and acknowledged it
 - [ ] Bell-curve sanity: 0 W at 22:00, >3000 W at 13:00 (screenshot into docs/evidence/)
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 0. Verify mock_server.py against the 52 tests, then write
-> docs/block0_contract.md documenting every endpoint's exact JSON schema with one real response
-> example each. Flag any mismatch between code behavior and skill §5 description.
 
 ---
 
 ## PHASE 2 — Block 1: Authentication Module `auth.py` (Gina · 2–3 days)
 
 **Goal:** every outbound request passes through one module that injects the key, counts requests,
-and never lets a failure crash the pipeline. (Skill §5 Block 1 is the spec — follow it exactly.)
+and never lets a failure crash the pipeline. (Specification §5 Block 1 is the spec — follow it exactly.)
 
 **Design (single class, ~150 lines):**
 ```python
@@ -217,7 +200,7 @@ class AuthSession:
     def _reset_if_new_utc_day(self):   # counter reset at UTC midnight
 ```
 **Steps:**
-2.1 Write `src/auth.py` per the skeleton + skill §5 Block 1 sub-units A/B/C.
+2.1 Write `src/auth.py` per the skeleton + specification §5 Block 1 sub-units A/B/C.
 2.2 Write `tests/test_auth.py` (mock `requests` with `responses` lib or monkeypatch):
    - key injected on every call · 401 path → stale cache · 429 path → backoff sequence called
    - counter stops at 280 · counter resets on UTC day change · timeout → stale, no exception
@@ -229,11 +212,6 @@ class AuthSession:
 - [ ] Demo: kill mock server mid-run → auth returns stale cache, logs warning, **process does not exit**
 - [ ] No API key string appears anywhere in repo (`git grep -i api_key` shows only ENV reads)
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 1. Build src/auth.py per the AuthSession skeleton in the
-> manual Phase 2: dotenv key injection, 280/300 rate counter with UTC-midnight reset, exponential
-> backoff on 429 (60/120/240s), last-value cache with stale flag on all failure paths. Then write
-> tests/test_auth.py covering the 6 listed cases with mocked HTTP. Never raise to caller.
 
 ---
 
@@ -245,7 +223,7 @@ guarantees downstream blocks always receive data.
 **Design:**
 ```python
 class Poller:
-    ENDPOINTS = {          # per skill §5 Block 2 sub-unit B
+    ENDPOINTS = {          # per specification §5 Block 2 sub-unit B
       "power_flow": "/site/{site_id}/currentPowerFlow",
       "overview":   "/site/{site_id}/overview",
       "energy":     "/site/{site_id}/energy?timeUnit=DAY",
@@ -256,7 +234,7 @@ class Poller:
         # only within DAYLIGHT_START..DAYLIGHT_END (default 06:30-19:30, ENV-configurable)
 ```
 **Steps:**
-3.1 Write `src/poller.py` — scheduler + endpoint caller + cache manager (skill §5 Block 2 A/B/C).
+3.1 Write `src/poller.py` — scheduler + endpoint caller + cache manager (specification §5 Block 2 A/B/C).
 3.2 `tests/test_poller.py`: poll_once returns all 3 keys · endpoint failure → cached+stale for
    that endpoint only · outside daylight window → scheduler idle · callback fired with dict.
 3.3 **Dev-mode interval**: `POLL_INTERVAL_SEC` override (e.g. 10 s) so demos/tests don't wait 5 min.
@@ -267,11 +245,6 @@ class Poller:
 - [ ] 15-min live run log committed to docs/evidence/ (cycles, zero exceptions)
 - [ ] Kill mock mid-run → poller continues with stale cache, resumes on mock restart **without operator action**
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 2. Build src/poller.py per the manual Phase 3 skeleton,
-> using auth.AuthSession for all HTTP. APScheduler, daylight window from ENV, POLL_INTERVAL_SEC
-> dev override, per-endpoint last-value cache. Then tests/test_poller.py per the listed cases.
-> The callback receives the combined dict — that is Block 3's input contract.
 
 ---
 
@@ -281,12 +254,12 @@ class Poller:
 thesis of the project; its tests are your strongest grading evidence.
 
 **Steps:**
-4.1 Write `src/normalizer.py` implementing skill §8 field map exactly:
+4.1 Write `src/normalizer.py` implementing specification §8 field map exactly:
    - kW→W ×1000 · grid sign convention (+import/−export) · add `utc_timestamp`, `site_id`,
      `data_source` (mock/live from the `_mock` tag), propagate `stale`
-   - Validator: null → drop record + `pipeline.log` warning; range checks per skill §5 Block 3 C
+   - Validator: null → drop record + `pipeline.log` warning; range checks per specification §5 Block 3 C
      (solar 0–5700 W, SOC 0–100, grid ±10 000 W, load 0–20 000 W)
-4.2 `tests/test_normalizer.py` — the skill demands these explicitly: null fields, out-of-range,
+4.2 `tests/test_normalizer.py` — the specification demands these explicitly: null fields, out-of-range,
    wrong sign; plus: kW→W math exact, all 7 fields present, stale propagation, timestamp is UTC ISO-8601.
 4.3 **Golden-file test:** capture one real mock response → commit as fixture → assert normalizer
    output byte-stable. Catches accidental schema drift forever after.
@@ -301,16 +274,10 @@ thesis of the project; its tests are your strongest grading evidence.
    only if Fall schedule has slack; the mapping doc alone closes the claim gap.
 
 **Acceptance criteria:**
-- [ ] pytest green (≥10 cases incl. the 3 skill-mandated ones + golden file)
+- [ ] pytest green (≥10 cases incl. the three specified cases + golden file)
 - [ ] Chained demo: mock → poller → normalizer prints valid schema dicts each cycle for 10 min
 - [ ] `standards_mapping.md` merged; binder claim language updated (B10 closed)
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 3 + §8. Build src/normalizer.py: exact field map from §8,
-> kW→W, grid sign convention, validator with the §5 range checks, stale/data_source propagation.
-> tests/test_normalizer.py must cover null/out-of-range/wrong-sign plus a golden-file fixture.
-> Separately draft docs/standards_mapping.md mapping our 7 fields to IEEE 2030.5 resources and
-> SunSpec model 103 points with section citations.
 
 ---
 
@@ -322,10 +289,10 @@ this phase never waits on AWS.
 **Steps:**
 5.1 **Local Mosquitto first** (Docker: `docker run -p 1883:1883 eclipse-mosquitto` or WSL install).
    `MQTT_MODE=local` (localhost:1883, no TLS) vs `MQTT_MODE=aws` (endpoint + certs, port 8883).
-5.2 Write `src/mqtt_publisher.py` per skill §5 Block 4:
+5.2 Write `src/mqtt_publisher.py` per specification §5 Block 4:
    - Connection manager: paho-mqtt, keepalive 60, auto-reconnect 5 s + exponential backoff,
      `on_connect`/`on_publish` logging
-   - Topic router: the 5 topics from skill §5 (root from `MQTT_TOPIC_ROOT`, default `solar/`)
+   - Topic router: the 5 topics from specification §5 (root from `MQTT_TOPIC_ROOT`, default `solar/`)
    - Publish loop: `json.dumps` → publish QoS 1 → log mid; failures logged, never raised
 5.3 `tests/test_mqtt_publisher.py`: topic routing correct per field · payload is valid JSON with
    all keys · publish failure → logged not raised (mock the client).
@@ -337,11 +304,6 @@ this phase never waits on AWS.
 - [ ] MQTT Explorer screenshot: all 5 topics with live values, timestamps advancing
 - [ ] Broker kill-test: stop Mosquitto 60 s mid-run → publisher reconnects and resumes **unattended**
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 4. Build src/mqtt_publisher.py with paho-mqtt: MQTT_MODE
-> local (1883 plain) / aws (8883 TLS with 3 cert paths from ENV), the 5-topic router from the
-> skill, QoS 1, auto-reconnect with backoff, on_connect/on_publish logging. Failures log-only.
-> tests/test_mqtt_publisher.py with a mocked client. Target local Mosquitto first.
 
 ---
 
@@ -362,7 +324,7 @@ this phase never waits on AWS.
    (tags: `site_id`, `data_source`, `stale`; field per topic). ~60 lines, testable, no AWS Rules
    engine complexity. ★ Stretch: replace with IoT Rule + Lambda/Timestream if time allows —
    document the trade-off either way (good report material).
-6.5 **ThingSpeak standby** (skill §13): create channel, map the 5 fields, `MQTT_MODE=thingspeak`
+6.5 **ThingSpeak standby** (specification §13): create channel, map the 5 fields, `MQTT_MODE=thingspeak`
    path in publisher. 30-min setup, do it now not Week 12.
 
 **6b — Team 1 interface contract (PM + Matthew · half a day):**
@@ -377,11 +339,6 @@ this phase never waits on AWS.
 - [ ] ThingSpeak channel receives data when `MQTT_MODE=thingspeak` (screenshot)
 - [ ] `team1_contract.md` merged, acknowledged by Team 1 lead
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 5 sub-units A+B. Walk me through AWS IoT Core Thing+cert+
-> policy setup for topics solar/*, then build src/mqtt_to_influx.py: paho subscriber on solar/#
-> writing to local InfluxDB v2 bucket solar_data with tags site_id/data_source/stale. Include a
-> --dry-run flag printing points instead of writing. Then the ThingSpeak fallback mapping.
 
 ---
 
@@ -391,7 +348,7 @@ this phase never waits on AWS.
 
 **Steps:**
 7.1 Grafana local install → add InfluxDB data source (Flux, org `vpp`, bucket `solar_data`).
-7.2 Build the 6 panels per skill §5 Block 5 C — exact spec:
+7.2 Build the 6 panels per specification §5 Block 5 C — exact spec:
    1. Solar power time-series (0–6000 W, 5-min refresh) · 2. Battery SOC gauge
    (green >50 / amber 20–50 / red <20) · 3. Grid ± bar (red import / green export) ·
    4. Load W · 5. Daily kWh counter · 6. Inverter status badge (map: recent data = Active,
@@ -399,7 +356,7 @@ this phase never waits on AWS.
 7.3 **Stale-data visibility:** panel or annotation driven by the `stale` tag — this showcases the
    resilience story in the demo ("watch the dashboard flag stale data when we kill the mock").
 7.4 Export dashboard JSON → commit to `docs/grafana_dashboard.json` (reproducible on any machine).
-7.5 Sign-off demo to PM (skill's stated gate: Mahedi shows, PM approves).
+7.5 Sign-off demo to PM (specification's stated gate: Mahedi shows, PM approves).
 
 **Acceptance criteria:**
 - [ ] All 6 panels live-updating through a full mock day-cycle (time-lapse or 3 screenshots: morning/noon/night)
@@ -407,18 +364,13 @@ this phase never waits on AWS.
 - [ ] Dashboard JSON in repo; fresh Grafana import reproduces it
 - [ ] PM sign-off recorded (commit or chat log)
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §5 Block 5 sub-unit C. Help me build the 6 Grafana panels against
-> InfluxDB bucket solar_data (Flux queries): exact thresholds/colors per the skill. Then a stale-
-> data annotation from the stale tag. Output each panel's Flux query so I can paste them, and
-> finally export instructions for grafana_dashboard.json.
 
 ---
 
 ## PHASE 8 — Integration & the 60-Minute Soak Test (ALL · 1 week)
 
 **Goal:** the graded success criterion — Block 0→5 for 60 continuous unattended minutes — plus
-scripted failure drills proving skill §16's resilience patterns actually work.
+scripted failure drills proving specification §16's resilience patterns actually work.
 
 **Steps:**
 8.1 Write `src/pipeline.py` — the single entry point: starts poller with the
@@ -432,7 +384,7 @@ scripted failure drills proving skill §16's resilience patterns actually work.
          zero manual interventions
    - [ ] Archive: log file + Influx row-count query + video → `docs/evidence/soak_YYYY-MM-DD/`
 8.5 **Failure drills** (each scripted, logged, screenshotted — 1 hr total):
-   | Drill | Expect (skill §16) |
+   | Drill | Expect (specification §16) |
    |---|---|
    | Kill mock 2 min mid-run | stale cache serves, stale flag on dashboard, auto-recovery |
    | Kill Mosquitto/AWS connectivity 1 min | publisher backoff → reconnect, no loss after resume (QoS 1) |
@@ -446,16 +398,12 @@ scripted failure drills proving skill §16's resilience patterns actually work.
 - [ ] 4/4 failure drills documented with logs/screenshots
 - [ ] ★ Joint-broker screenshot if Team 1 ready
 
-**Agent prompt:**
-> Load skill vpp-c2c-context §14+§16. Build src/pipeline.py chaining poller→normalizer→publisher
-> with structured logging, then write docs/soak_test_runbook.md: exact start commands, the pass/
-> fail checklist from manual Phase 8.4, and the 4 failure-drill scripts with expected log lines.
 
 ---
 
 ## PHASE 9 — ★ Stretch: Real Inverter Mode (Matthew + PM · only if Team 1 hardware lands)
 
-Per skill §3 Possibility B — pipeline is complete without this. If the SolarEdge site materializes:
+Per specification §3 Possibility B — pipeline is complete without this. If the SolarEdge site materializes:
 9.1 Generate API key (portal: Admin → Site Access → API Access), fill real `.env` (never commit).
 9.2 The 3-line `.env` switch → run Phase 8's soak at 15-min effective freshness.
 9.3 Language for report: "identical pipeline, zero code changes, config-only cutover" — measure and
@@ -468,9 +416,9 @@ Per skill §3 Possibility B — pipeline is complete without this. If the SolarE
 **Steps:**
 10.1 **Binder final chapters:** testing methodology (Phase 8 evidence), results (soak + drills),
    updated diagrams. Reuse `docs/evidence/` verbatim — you generated the proof as you built.
-10.2 **Presentation fixes from skill §17:** split block+network diagrams across slides (they scored
+10.2 **Presentation fixes from specification §17:** split block+network diagrams across slides (they scored
    6–7/10 for density), add team-roles slide, retitle per B1. Target: every slide readable from
-   the back of the room (skill's own feedback).
+   the back of the room (specification's own feedback).
 10.3 **Demo runbook** `docs/demo_runbook.md`:
    - Pre-flight (T-30 min): mock up, pipeline up, Grafana on projector, MQTT Explorer on second
      screen, phone hotspot as network backup
@@ -502,20 +450,6 @@ Per skill §3 Possibility B — pipeline is complete without this. If the SolarE
 
 ---
 
-# PART 5 — Session Bootstrap Card (print this / pin in group chat)
+# PART 5 — Team handoff
 
-```
-── EVERY AI SESSION STARTS WITH ──────────────────────────────
-Load skill: vpp-c2c-context (v2).
-Manual: VPP_C2C_BUILD_MANUAL.md, Phase <N>, Step <N.M>.
-Role: <name/block>.  Repo: <git log --oneline -3>.
-Goal today: <step title>.
-Rules: Python 3.10+, pytest must stay green, no new deps
-without PM, secrets only in .env (never committed).
-──────────────────────────────────────────────────────────────
-Definition of Done: code on branch → PR + review + green CI →
-evidence pasted in PR → skill §10 status table updated.
-```
-
-**Current next action (as of 2026-07-06):** Phase 0, Step 0.2 — bootstrap the GitHub repo.
-(0.1 resolved 2026-07-10: Gina=auth+poller+normalizer, Matthew=MQTT+IoT Core, Mahedi=InfluxDB+Grafana, Ali=docs/QA/presentation; Fall build semester Aug 25 – Dec 20.)
+Record the phase and step, the owner, the latest passing test and the evidence link in the pull request. Identify the next teammate who uses the result. See the [project guide](../README.md) for the report outline and rehearsal assignments.

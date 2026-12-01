@@ -136,7 +136,7 @@ class RealSoakTests(unittest.TestCase):
 
 class RealSetupTests(unittest.TestCase):
     def test_bucket_creation_and_idempotent_upgrade(self):
-        # Real InfluxDB 2.x answers a missing bucket name with 404 (CC loopback probe 2026-11-29).
+        # Real InfluxDB 2.x answers a missing bucket name with 404 (local loopback test 2026-11-29).
         lookups = {'missing-404': (404, b'{"code":"not found","message":"bucket not found"}'),
                    'missing-empty': (200, b'{"buckets":[]}'),
                    'existing': (200, b'{"buckets":[{"id":"real"}]}')}
