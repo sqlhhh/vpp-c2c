@@ -1,0 +1,28 @@
+{
+  "name": "nested_object_is_not_a_dotted_key",
+  "label": "SIMULATED",
+  "simulated": true,
+  "input": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000012",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "simulated",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T12:00:00Z",
+    "data": {
+      "pd": {
+        "wattsInSum": 100,
+        "wattsOutSum": 0
+      },
+      "inv": {
+        "inputWatts": 100,
+        "outputWatts": 0
+      }
+    }
+  },
+  "expected_rejection": {
+    "code": "no_measurements"
+  }
+}

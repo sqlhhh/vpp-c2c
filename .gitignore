@@ -31,3 +31,12 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local EcoFlow services, device sessions and credential files
+/run/
+/run-*/
+/run_*/
+/reference/run*/
+*.sqlite*
+*.jsonl
+ecoflow.env

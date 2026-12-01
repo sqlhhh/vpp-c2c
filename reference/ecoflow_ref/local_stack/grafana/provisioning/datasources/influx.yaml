@@ -1,0 +1,23 @@
+# Grafana data source for the private InfluxDB 2 (STEPS_7_PLUS.md section 3.8).
+# stack.sh start copies this file into run/grafana/provisioning/. The token comes from the
+# environment ($INFLUX_TOKEN, set by stack.sh from run/secrets/influx.json); it is never
+# written in a repo file. The bucket holds SIMULATED data only.
+apiVersion: 1
+
+datasources:
+  - name: ecoflow-ref InfluxDB (SIMULATED)
+    uid: ecoflow-ref-influx
+    orgId: 1
+    type: influxdb
+    access: proxy
+    url: http://127.0.0.1:18086
+    isDefault: true
+    editable: false
+    jsonData:
+      version: Flux
+      organization: vpp
+      defaultBucket: ecoflow_simulated
+      httpMode: POST
+      tlsSkipVerify: false
+    secureJsonData:
+      token: $INFLUX_TOKEN

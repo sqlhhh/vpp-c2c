@@ -1,0 +1,19 @@
+# Grafana dashboard provider for the offline reference build (STEPS_7_PLUS.md step 15).
+# stack.sh start renders this file into run/grafana/provisioning/ and replaces @STACK_DIR@ with the
+# absolute path of local_stack/, so the repo file holds no absolute path. Grafana then loads
+# local_stack/grafana/dashboards/ecoflow_simulated.json (uid ecoflow-ref-sim) straight from the repo.
+# ecoflow_real.json (uid ecoflow-ref-real) is provisioned separately from the same directory.
+# Each dashboard targets its own source bucket. Neither can be changed or deleted from the UI.
+apiVersion: 1
+
+providers:
+  - name: ecoflow-ref-sim
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: "@STACK_DIR@/grafana/dashboards"
+      foldersFromFilesStructure: false

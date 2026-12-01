@@ -1,0 +1,24 @@
+{
+  "name": "mixed_provenance_rejected",
+  "label": "SIMULATED",
+  "simulated": true,
+  "input": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000008",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "real",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T12:00:00Z",
+    "data": {
+      "pd.wattsInSum": 100,
+      "pd.wattsOutSum": 0,
+      "inv.inputWatts": 100,
+      "inv.outputWatts": 0
+    }
+  },
+  "expected_rejection": {
+    "code": "provenance_mismatch"
+  }
+}

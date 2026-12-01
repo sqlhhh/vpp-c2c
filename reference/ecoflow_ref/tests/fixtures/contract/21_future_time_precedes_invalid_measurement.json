@@ -1,0 +1,24 @@
+{
+  "name": "future_time_precedes_invalid_measurement",
+  "label": "SIMULATED",
+  "simulated": true,
+  "input": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000021",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "simulated",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T12:00:05Z",
+    "data": {
+      "pd.wattsInSum": "250",
+      "pd.wattsOutSum": 0,
+      "inv.inputWatts": 250,
+      "inv.outputWatts": 0
+    }
+  },
+  "expected_rejection": {
+    "code": "future_measurement"
+  }
+}
