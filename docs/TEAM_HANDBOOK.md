@@ -55,11 +55,15 @@ Use your named issue in the [team work queue](https://github.com/sqlhhh/vpp-c2c/
 
 ### Gina · Explain what a reading means
 
+[Open Gina’s rehearsal issue](https://github.com/sqlhhh/vpp-c2c/issues/3)
+
 Start with your original [authentication](../src/auth.py) and [poller](../src/poller.py). Compare that scheduled REST design with the EcoFlow collector’s MQTT reports. Run the five-minute exercise, then inspect the [battery fixture](../reference/ecoflow_ref/tests/fixtures/contract/22_battery_charging_display_soc.json). Which vendor field produces the displayed 26% when another field says 27%?
 
 **Bring** a three-row field map showing the vendor key, normalized field and unit or quality. Include a measured zero and a missing value. **Hand to Matthew** one example record and its sample ID so he can explain what the broker must carry intact.
 
 ### Matthew · Show how one record reaches storage
+
+[Open Matthew’s rehearsal issue](https://github.com/sqlhhh/vpp-c2c/issues/4)
 
 Start with your original [MQTT publisher](../src/mqtt_publisher.py). Follow one sample ID from the [real readings](evidence/soak-20261129-01_readings.csv) to the outbox and ledger columns. Find `acked`, `stored` and `influx_distinct` in the [receipt](evidence/soak-20261129-01_account.json). Imagine the broker acknowledges a message and the database goes offline for a moment. Which count can advance before the others?
 
@@ -67,17 +71,23 @@ Start with your original [MQTT publisher](../src/mqtt_publisher.py). Follow one 
 
 ### Mahedi · Make the chart tell the truth
 
+[Open Mahedi’s rehearsal issue](https://github.com/sqlhhh/vpp-c2c/issues/5)
+
 Open the drill plot above and its [CSV](evidence/drill-20261129-03_readings.csv). Compare `ac_output_w` and `ac_output_w_status` at 01:15:10, 01:18:20 and 01:19:20 UTC. Find the watt and quality panels in the [Grafana dashboard](../reference/ecoflow_ref/local_stack/grafana/dashboards/ecoflow_real.json).
 
 **Bring** an annotated plot with a gap, a measured zero and the first 54 W sample after ON. Add one sentence explaining why a flat line across the gap would mislead the audience. **Hand to Ali** the timestamps and units so he can check them against the command observations.
 
 ### Ali · Decide what proves the device acted
 
+[Open Ali’s rehearsal issue](https://github.com/sqlhhh/vpp-c2c/issues/6)
+
 Use the [command observation table](evidence/README.md) and the [drill readings](evidence/drill-20261129-03_readings.csv). Build an OFF/ON timeline with columns for the request, the readback, the watts and the physical display. For ON, explain why the 3 s and 10 s checks led to different answers. Rehearse from the recorded evidence.
 
 **Bring** the timeline and a verdict for each command. **Hand to Shaoqin** one verified claim and one limit, such as the difference between the display’s 36 W and a nearby 54 W sample on a varying load.
 
 ### Shaoqin · Connect the pieces in the demo
+
+[Open Shaoqin’s rehearsal issue](https://github.com/sqlhhh/vpp-c2c/issues/7)
 
 Trace a reading forward and the command back on the diagram. Show the [command preview](../reference/README.md), Gina’s field map, Matthew’s delivery check, Mahedi’s plot and Ali’s readback timeline. Identify where the original [adapter interface](../src/adapter.py) fits into the broader design.
 
