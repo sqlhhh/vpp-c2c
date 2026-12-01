@@ -1,10 +1,10 @@
 # Reading the November 29 hardware evidence
 
-Both sessions used one EcoFlow DELTA 2. The collector listened to the vendor cloud and sampled every ten seconds. Times below use UTC on November 30, which was still the evening of November 29 in New York for the control drill.
+Both sessions used one EcoFlow DELTA 2. The collector listened to the vendor cloud and sampled every ten seconds. The hour run took place on November 29 UTC. The control drill took place that evening in New York, after midnight on November 30 UTC. Command times below use UTC.
 
 | Session | What to inspect | What it shows |
 | --- | --- | --- |
-| One-hour charge | [Readings](soak-20261129-01_readings.csv) · [Accounting receipt](soak-20261129-01_account.json) · [Local latency statistics](soak-20261129-01_latency.json) | 360 planned slots, 360 distinct stored samples, no recorded gap. The unit charged to 100% and had zero output throughout. |
+| One-hour charge | [Readings](soak-20261129-01_readings.csv) · [Accounting receipt](soak-20261129-01_account.json) · [Local latency statistics](soak-20261129-01_latency.json) | 360 planned slots, 360 distinct stored samples, no recorded gap. The unit charged to 100%. Available output readings were 0 W. Early slots had missing fields. |
 | Fifteen-minute drill | [Readings](drill-20261129-03_readings.csv) · [Accounting receipt](drill-20261129-03_account.json) | 90 planned and stored slots. The laptop charger on the AC outlet supplied the load. A device-side hotspot interruption and an AC off/on cycle occurred in this run. |
 
 ## Command observations

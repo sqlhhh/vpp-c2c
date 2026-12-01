@@ -2,7 +2,7 @@
 
 CCNY Grove School of Engineering · Senior Design II · Team 2
 
-We used a cloud command to turn an EcoFlow DELTA 2’s AC outlet off and back on. A separate telemetry path recorded the load falling from 28 W to 0 W and returning to 54 W. In a one-hour run, all 360 scheduled readings reached storage.
+We used a cloud command to turn an EcoFlow DELTA 2’s AC outlet off and back on. A separate telemetry path recorded the load falling from 28 W to 0 W and returning to 54 W. In a one-hour run, all 360 scheduled records reached storage.
 
 **New to the project?** [Start with the illustrated team handbook](docs/TEAM_HANDBOOK.md). It follows one reading, explains how we verified the command, and gives each teammate a one-minute part in the presentation. A [downloadable handbook](docs/team_handbook.html?raw=true) includes both figures for offline reading.
 

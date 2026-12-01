@@ -34,7 +34,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest tests -q
-python -m unittest discover -s reference/ecoflow_ref/tests
+python -m unittest discover -s reference/ecoflow_ref/tests -t reference
 ```
 
 The first suite covers the original repository. The second exercises the EcoFlow reference code with fixtures, temporary databases and loopback test servers. Seven service checks are opt-in and require a running local stack.
@@ -52,7 +52,7 @@ SEED=1 STALE=60 bash reference/real_session.sh live "$NAME" 60 600
 bash reference/real_session.sh finish "$NAME" 60 600
 ```
 
-This requests 60 slots at ten seconds each after startup. Open Grafana at `http://127.0.0.1:13000/d/ecoflow-ref-real`. The final command prints a receipt and leaves the dashboard running. Once the operator finishes, stop this session's services:
+This requests 60 slots at ten seconds each after startup. The final argument allows up to 600 seconds for the first data. Open Grafana at `http://127.0.0.1:13000/d/ecoflow-ref-real`. The final command prints a receipt and leaves the dashboard running. Once the operator finishes, stop this session's services:
 
 ```bash
 RUN_DIR="$PWD/run-real" bash reference/ecoflow_ref/local_stack/stack.sh stop

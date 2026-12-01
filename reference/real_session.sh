@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Owner-supervised REAL session. Obtain fresh owner go before live.
-# See reference/README.md for the "Run a REAL live session". Usage: real_session.sh prep|live|finish NAME [N [FIRST]]
+# See "Owner-supervised telemetry session" in reference/README.md. Usage: real_session.sh prep|live|finish NAME [N [FIRST]]
 # SEED=1 enables HTTP seed. STALE=<seconds> sets the stale threshold (default 300).
 # MAX_OUTAGE=<seconds> sets the continuous disconnect limit (default 120).
 set -euo pipefail

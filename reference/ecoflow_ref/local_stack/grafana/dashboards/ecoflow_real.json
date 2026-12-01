@@ -74,7 +74,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "REAL - four watt readings (community mapping, unverified)",
+      "title": "REAL - station and AC input/output power (W)",
       "description": "REAL. station_input_w, station_output_w, ac_input_w, ac_output_w per stored sample, in W, at received_at. A missing or stale value is stored as no field, so the query emits null for it and the line shows a gap (nulls are never connected). A pause of more than 20 s (2 x the 10 s test interval) with no sample also shows as a gap. Values are not added or balanced against each other.",
       "gridPos": {
         "h": 10,

@@ -385,17 +385,17 @@ def main(argv=None):
     journal, sent = None, False
     try:
         _check_gates(args)
-        cfg = fc.load_config()
-        redactor = Redactor(cfg)
         mode = 'LIVE' if args.owner_go else ('dry run with one signed read' if args.read_current else 'offline dry run')
         print(f'AC output push test ({mode}): target {args.state.upper()} (acOutCfg enabled={enabled:d}).')
         print('The November 29 hardware drill recorded AC off/on and configuration readbacks on one lab unit.')
         print(DOC_GAP)
         if not (args.owner_go or args.read_current):
-            print_plan(cfg, enabled)
+            print_plan(fc.Config('', '', 'preview'), enabled)
             print('Dry run: no connection opened; no file created. The current AC configuration comes from '
                   'the signed read (preview it with --read-current --journal NEW_FILE).')
             return 0
+        cfg = fc.load_config()
+        redactor = Redactor(cfg)
         journal = Journal(args.journal, redactor)
         journal.write('start', mode=mode, target=args.state, enabled=enabled)
         current, reason = _read(cfg, redactor, journal, 'current')

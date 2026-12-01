@@ -283,6 +283,7 @@ class ControlTests(unittest.TestCase):
             control.main(['toggle'])
 
     def test_offline_dry_run_opens_no_socket_and_writes_nothing(self):
+        self.envfile.unlink()
         before = sorted(self.home.rglob('*'))
         for state, enabled in (('off', 0), ('on', 1)):
             for extra in ((), ('--dry-run',)):

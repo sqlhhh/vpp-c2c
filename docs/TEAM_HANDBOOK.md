@@ -2,7 +2,7 @@
 
 CCNY Senior Design II · Team 2 · December 2026
 
-**Can we tell whether a remote power station obeyed a command?** On November 29, a laptop charger was drawing 28 W from our EcoFlow DELTA 2. An operator requested AC off through EcoFlow’s cloud. The next ten-second sample showed 0 W. When the operator requested AC on, the cloud accepted immediately, but the first readback still said off. A later readback, the returning watts and the outlet icon on the device showed when the change took effect.
+**Can we tell whether a remote power station obeyed a command?** On November 29, a laptop charger was drawing 28 W from our EcoFlow DELTA 2. An operator requested AC off through EcoFlow’s cloud. The next ten-second sample reported 0 W, two configuration reads showed AC disabled, and the outlet icon disappeared from the display. When the operator requested AC on, the cloud accepted immediately, but the first readback still said off. A later readback, the returning watts and the outlet icon on the device showed when the change took effect.
 
 That experiment is the heart of our presentation. Our deliverable is a working two-way communications pipeline, a dashboard, and evidence another teammate can inspect. Each person will explain one link in that chain and bring one piece of evidence to rehearsal.
 
@@ -26,7 +26,7 @@ A **virtual power plant (VPP)** coordinates many small energy devices as a group
 
 **Browser only.** Open the [simulated charging example](../reference/ecoflow_ref/tests/fixtures/contract/01_charging.json). In `input.data`, find `inv.inputWatts`. In `expected`, find `ac_input_w`. Both say **500**. The station total also says 500 W because it includes AC input. Adding them would double-count the same power. AC output is a measured **0 W**. Battery charge is **null** because this example supplied no battery reading.
 
-**On your computer.** Download the repository using GitHub’s **Code → Download ZIP** and extract it, or clone it. Open a terminal in the folder containing the README. With Python 3.10 or newer, run:
+**On your computer.** Download [the team handoff ZIP](https://codeload.github.com/sqlhhh/vpp-c2c/zip/refs/pull/8/head) and extract it. Open a terminal in the folder containing the README. With Python 3.10 or newer, run:
 
 ```bash
 python reference/walkthrough.py
@@ -39,6 +39,8 @@ The first part executes the normalizer on the simulated example. The second read
 ## Read the hardware evidence
 
 ![Recorded AC outlet power during the November 29 drill. The outage creates a gap, the off command produces a measured zero, and the on command is followed by 54 watts.](figures/drill.png)
+
+The drill took place on November 29 in New York. Its timestamps below use UTC on November 30. The repeated 28 W values before the shaded gap were the last available readings while the device was offline. A reported zero is a numeric value with unknown measurement age. A zero by itself cannot tell us whether the outlet was enabled.
 
 | Question you might hear | Evidence you can show | What you can conclude |
 | --- | --- | --- |
@@ -75,7 +77,7 @@ Start with your original [MQTT publisher](../src/mqtt_publisher.py). Follow one 
 
 Open the drill plot above and its [CSV](evidence/drill-20261129-03_readings.csv). Compare `ac_output_w` and `ac_output_w_status` at 01:15:10, 01:18:20 and 01:19:20 UTC. Find the watt and quality panels in the [Grafana dashboard](../reference/ecoflow_ref/local_stack/grafana/dashboards/ecoflow_real.json).
 
-**Bring** an annotated plot with a gap, a measured zero and the first 54 W sample after ON. Add one sentence explaining why a flat line across the gap would mislead the audience. **Hand to Ali** the timestamps and units so he can check them against the command observations.
+**Bring** an annotated plot with a gap, a reported zero and the first 54 W sample after ON. Add one sentence explaining why a flat line across the gap would mislead the audience. **Hand to Ali** the timestamps and units so he can check them against the command observations.
 
 ### Ali · Decide what proves the device acted
 
@@ -100,7 +102,7 @@ Trace a reading forward and the command back on the diagram. Show the [command p
 | 0:00–0:45 | Shaoqin | Introduce the laptop charger and ask how a remote operator knows the outlet changed. Point to both directions on the diagram. |
 | 0:45–1:30 | Gina | Translate one vendor field. Pass its sample ID to Matthew. |
 | 1:30–2:15 | Matthew | Explain broker acknowledgement and show the independent storage count. |
-| 2:15–3:10 | Mahedi | Show the stale gap and the measured zero. Ask Ali which event caused each. |
+| 2:15–3:10 | Mahedi | Show the stale gap and the reported zero. Ask Ali which event caused each. |
 | 3:10–4:15 | Ali | Use the readbacks and watt trace to establish the off/on result. |
 | 4:15–5:00 | Shaoqin | Summarize the hour’s result, identify the next fleet-level question and invite questions. |
 
