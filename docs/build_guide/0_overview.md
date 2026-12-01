@@ -8,7 +8,7 @@ One pipeline, two directions. **Pull** (Blocks 0–5) reads any vendor's Smart I
 
 - **Built:** Block 0 mock server, 58 tests passing (52 mock + 6 repo health), CI green. Repo: [github.com/sqlhhh/vpp-c2c](https://github.com/sqlhhh/vpp-c2c) (private).
 - **Not built:** Blocks 1–6, every adapter, the dashboard. Nobody except Shaoqin has cloned the repo yet — that is everyone's Step 0.
-- **Authoritative specs:** `docs/block0_contract.md` (what the mock returns — real captured JSON) and `docs/team1_contract.md` §4 (the 11-field schema we publish). Where the old context skill disagrees with these, the contracts win.
+- **Authoritative specs:** `docs/block0_contract.md` (what the mock returns — real captured JSON) and `docs/team1_contract.md` §4 (the 11-field schema we publish). Where the earlier project specification disagrees with these, the contracts win.
 
 ## The pull pipeline (Blocks 0–5)
 

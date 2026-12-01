@@ -1,0 +1,26 @@
+{
+  "name": "field_time_for_absent_key_rejected",
+  "label": "SIMULATED",
+  "simulated": true,
+  "input": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000011",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "simulated",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T12:00:00Z",
+    "data": {
+      "pd.wattsInSum": 40,
+      "pd.wattsOutSum": 0,
+      "inv.inputWatts": 40
+    },
+    "field_times": {
+      "inv.outputWatts": "2026-11-14T12:00:00Z"
+    }
+  },
+  "expected_rejection": {
+    "code": "invalid_envelope"
+  }
+}

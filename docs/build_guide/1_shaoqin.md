@@ -84,10 +84,10 @@ Also add `INVERTER_VENDOR=mock_cloud` and `DRY_RUN=1` to `.env.example`, and a `
 
 Teammates will read these and act on them, so they must stop contradicting the contracts.
 
-- `vpp-c2c-context/SKILL.md` §5 Block 3: rewrite the field map with the three corrections from `block0_contract.md` §6 (unsigned magnitudes + `connections`, Wh → kWh, `timeUnit=HOUR`).
-- Every "23 tests" → "58 tests" (`SKILL.md` §5, §17 F8; build manual Phases 0, 1, 10).
-- `SKILL.md` §6 roles → the table on the Pipeline & Assignments tab.
-- `SKILL.md` §7 "Selected SI" → "decided after the professor's answer; modelled platform is SolarEdge".
+- `docs/PROJECT_SPEC.md` §5 Block 3: rewrite the field map with the three corrections from `block0_contract.md` §6 (unsigned magnitudes + `connections`, Wh → kWh, `timeUnit=HOUR`).
+- Every "23 tests" → "58 tests" (`PROJECT_SPEC.md` §5, §17 F8; build manual Phases 0, 1, 10).
+- `PROJECT_SPEC.md` §6 roles → the table on the Pipeline & Assignments tab.
+- `PROJECT_SPEC.md` §7 "Selected SI" → "decided after the professor's answer; modelled platform is SolarEdge".
 
 ## Task 4 — Purchases and outside asks · by 2026-10-04
 

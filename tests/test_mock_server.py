@@ -1,6 +1,6 @@
 """Block 0 verification - the mock SolarEdge server.
 
-Every assertion here traces to a bullet in SKILL.md section 5 Block 0 or to an acceptance
+Every assertion here traces to a bullet in PROJECT_SPEC.md section 5 Block 0 or to an acceptance
 criterion in VPP_C2C_BUILD_MANUAL.md Phase 1. The behaviour they pin down is written up in
 docs/block0_contract.md, which is the document Gina codes Blocks 1-3 against.
 

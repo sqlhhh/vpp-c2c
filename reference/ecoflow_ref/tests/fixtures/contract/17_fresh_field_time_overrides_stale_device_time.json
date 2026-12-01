@@ -1,0 +1,67 @@
+{
+  "name": "fresh_field_time_overrides_stale_device_time",
+  "label": "SIMULATED",
+  "simulated": true,
+  "input": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000017",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "simulated",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T11:55:00Z",
+    "data": {
+      "pd.wattsInSum": 0,
+      "pd.wattsOutSum": 150,
+      "inv.inputWatts": 0,
+      "inv.outputWatts": 140
+    },
+    "field_times": {
+      "inv.outputWatts": "2026-11-14T12:00:00Z"
+    }
+  },
+  "expected": {
+    "schema_version": 1,
+    "sample_id": "simulated:00000000-0000-4000-8000-000000000017",
+    "station_id": "sim-delta2-01",
+    "model": "DELTA 2",
+    "source": "simulated",
+    "simulated": true,
+    "received_at": "2026-11-14T12:00:00Z",
+    "device_time": "2026-11-14T11:55:00Z",
+    "label": "SIMULATED",
+    "station_input_w": null,
+    "station_output_w": null,
+    "ac_input_w": null,
+    "ac_output_w": 140,
+    "quality": {
+      "station_input_w": {
+        "status": "stale",
+        "measured_at": "2026-11-14T11:55:00Z"
+      },
+      "station_output_w": {
+        "status": "stale",
+        "measured_at": "2026-11-14T11:55:00Z"
+      },
+      "ac_input_w": {
+        "status": "stale",
+        "measured_at": "2026-11-14T11:55:00Z"
+      },
+      "ac_output_w": {
+        "status": "fresh",
+        "measured_at": "2026-11-14T12:00:00Z"
+      },
+      "battery_soc_pct": {
+        "status": "missing",
+        "measured_at": null
+      },
+      "battery_remain_time_min": {
+        "status": "missing",
+        "measured_at": null
+      }
+    },
+    "battery_soc_pct": null,
+    "battery_remain_time_min": null
+  }
+}

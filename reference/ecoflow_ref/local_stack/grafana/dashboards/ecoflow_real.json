@@ -1,0 +1,581 @@
+{
+  "uid": "ecoflow-ref-real",
+  "title": "REAL - EcoFlow DELTA 2 live MQTT quota",
+  "description": "REAL records only, bucket ecoflow_real. Measurement age unknown; point time is received_at.",
+  "tags": [
+    "REAL",
+    "ecoflow-ref",
+    "local-stack"
+  ],
+  "editable": false,
+  "graphTooltip": 1,
+  "liveNow": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "timezone": "utc",
+  "weekStart": "",
+  "links": [],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "REAL DATA",
+      "description": "REAL banner and quality/gap interpretation.",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "transparent": false,
+      "options": {
+        "mode": "markdown",
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "# REAL DATA - EcoFlow DELTA 2 MQTT quota\n\nBucket `ecoflow_real`, source `real`, label `REAL`. **Measurement age unknown. Point time = received_at**, not measurement time.\n\n**STALE** quality means link down or frozen powered data (producer heuristic, default >300 s); numeric values become gaps. Silence on a report-on-change module alone is not proof of staleness. Missing fields also remain gaps.\n\nReceipt age turns amber above 20 s and red above 60 s at a 10 s interval. NO DATA means no received sample in the panel range. These indicators do not certify measurement freshness."
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "REAL - station and AC input/output power (W)",
+      "description": "REAL. station_input_w, station_output_w, ac_input_w, ac_output_w per stored sample, in W, at received_at. A missing or stale value is stored as no field, so the query emits null for it and the line shows a gap (nulls are never connected). A pause of more than 20 s (2 x the 10 s test interval) with no sample also shows as a gap. Values are not added or balanced against each other.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "// REAL: the four watt fields per stored sample; a missing or stale value is null (a gap).\nspine = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> map(fn: (r) => ({r with _value: 0.0}))\nwatts = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\")\n  |> filter(fn: (r) => r._field == \"station_input_w\" or r._field == \"station_output_w\" or r._field == \"ac_input_w\" or r._field == \"ac_output_w\")\nunion(tables: [spine, watts])\n  |> group()\n  |> pivot(rowKey: [\"_time\", \"sample_id\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"station_input_w\", \"station_output_w\", \"ac_input_w\", \"ac_output_w\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": 20000,
+            "axisLabel": "W (REAL)",
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "REAL - Seconds since last sample",
+      "description": "REAL. Seconds from now to the received_at of the newest stored sample in the last 24 h (this panel ignores the dashboard range). Green up to 20 s (2 x the 10 s test interval), amber up to 60 s, red above 60 s, red NO DATA when no sample is stored in the last 24 h. Thresholds assume --interval-s 10.",
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 15
+      },
+      "timeFrom": "24h",
+      "hideTimeOverride": false,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "// REAL: seconds since the newest stored sample (received_at), rounded to 0.1 s.\nimport \"math\"\nfrom(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> last()\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 1)\n  |> map(fn: (r) => ({seconds_since_last_sample: math.round(x: float(v: int(v: now()) - int(v: r._time)) / 100000000.0) / 10.0}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: s",
+          "decimals": 1,
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#FFBF00",
+                "value": 20.1
+              },
+              {
+                "color": "red",
+                "value": 60.1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "NO DATA",
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^seconds_since_last_sample$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "REAL - Latest quality: stale / unknown / missing",
+      "description": "Six field statuses from the newest record. Stale = link down or frozen data; unknown = measurement age unavailable. Point time is received_at. Empty table means no data in range.",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 6,
+        "y": 15
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "// REAL: status and measured_at of the four watt fields in the newest stored sample in range.\nlatest = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\")\n  |> filter(fn: (r) => r._field =~ /^(station_input_w|station_output_w|ac_input_w|ac_output_w|battery_soc_pct|battery_remain_time_min)_(status|measured_at)$/)\n  |> group()\n  |> pivot(rowKey: [\"_time\", \"sample_id\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 1)\nf1 = latest |> map(fn: (r) => ({order: 1, field: \"station_input_w\", status: r.station_input_w_status, measured_at: if exists r.station_input_w_measured_at then r.station_input_w_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nf2 = latest |> map(fn: (r) => ({order: 2, field: \"station_output_w\", status: r.station_output_w_status, measured_at: if exists r.station_output_w_measured_at then r.station_output_w_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nf3 = latest |> map(fn: (r) => ({order: 3, field: \"ac_input_w\", status: r.ac_input_w_status, measured_at: if exists r.ac_input_w_measured_at then r.ac_input_w_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nf4 = latest |> map(fn: (r) => ({order: 4, field: \"ac_output_w\", status: r.ac_output_w_status, measured_at: if exists r.ac_output_w_measured_at then r.ac_output_w_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nf5 = latest |> map(fn: (r) => ({order: 5, field: \"battery_soc_pct\", status: if exists r.battery_soc_pct_status then r.battery_soc_pct_status else \"missing\", measured_at: if exists r.battery_soc_pct_measured_at then r.battery_soc_pct_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nf6 = latest |> map(fn: (r) => ({order: 6, field: \"battery_remain_time_min\", status: if exists r.battery_remain_time_min_status then r.battery_remain_time_min_status else \"missing\", measured_at: if exists r.battery_remain_time_min_measured_at then r.battery_remain_time_min_measured_at else \"null\", sample_id: r.sample_id, received_at: r._time}))\nunion(tables: [f1, f2, f3, f4, f5, f6])\n  |> group()\n  |> sort(columns: [\"order\"])\n  |> drop(columns: [\"order\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fresh": {
+                  "text": "fresh",
+                  "color": "green",
+                  "index": 0
+                },
+                "stale": {
+                  "text": "stale",
+                  "color": "#FFBF00",
+                  "index": 1
+                },
+                "unknown": {
+                  "text": "unknown",
+                  "color": "#FFBF00",
+                  "index": 2
+                },
+                "missing": {
+                  "text": "missing",
+                  "color": "red",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "renameByName": {},
+            "indexByName": {
+              "field": 0,
+              "status": 1,
+              "measured_at": 2,
+              "sample_id": 3,
+              "received_at": 4
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "countRows": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "REAL - Samples stored in range and latest sample_id",
+      "description": "REAL. A: distinct sample_id count stored in InfluxDB in the dashboard range (field station_input_w_status, present in every stored sample; 0 when none). B: sample_id of the newest stored sample in range.",
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 15
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "// REAL: distinct samples stored in range (0 when none).\nimport \"array\"\ndata = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> group()\n  |> distinct(column: \"sample_id\")\n  |> count()\n  |> keep(columns: [\"_value\"])\nzero = array.from(rows: [{_value: 0}])\nunion(tables: [data, zero])\n  |> group()\n  |> sum(column: \"_value\")\n  |> rename(columns: {_value: \"samples_stored_in_range\"})"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "// REAL: sample_id of the newest stored sample in range.\nfrom(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> last()\n  |> group()\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 1)\n  |> map(fn: (r) => ({latest_sample_id: r.sample_id}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "NO DATA",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(samples_stored_in_range|latest_sample_id)$/"
+        },
+        "orientation": "vertical",
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "REAL - Battery SOC %",
+      "description": "At received_at; stale or missing values form gaps. Measurement age unknown.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "spine = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> map(fn: (r) => ({r with _value: 0.0}))\nvalues = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"battery_soc_pct\")\nunion(tables: [spine, values])\n  |> group()\n  |> pivot(rowKey: [\"_time\", \"sample_id\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"battery_soc_pct\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": 20000,
+            "axisLabel": "Battery SOC %",
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "REAL - Remaining minutes",
+      "description": "At received_at; stale or missing values form gaps. Measurement age unknown. Signed contract minutes: charging positive, discharging negative; not an independently validated ETA.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecoflow-ref-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ecoflow-ref-influx"
+          },
+          "query": "spine = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"station_input_w_status\")\n  |> map(fn: (r) => ({r with _value: 0.0}))\nvalues = from(bucket: \"ecoflow_real\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ecoflow_station\" and r.label == \"REAL\" and r._field == \"battery_remain_time_min\")\nunion(tables: [spine, values])\n  |> group()\n  |> pivot(rowKey: [\"_time\", \"sample_id\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> sort(columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"battery_remain_time_min\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 5,
+            "spanNulls": false,
+            "insertNulls": 20000,
+            "axisLabel": "Remaining minutes",
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}

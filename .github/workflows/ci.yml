@@ -25,3 +25,8 @@ jobs:
 
       - name: Run tests
         run: pytest tests/ -v
+
+      - name: Check EcoFlow reference offline
+        run: |
+          python reference/walkthrough.py
+          python -m unittest discover -s reference/ecoflow_ref/tests -t reference

@@ -8,11 +8,11 @@ is the bug.
 
 > **Provenance.** The originally delivered `mock_server.py` and its 23 tests could not be located
 > on any machine we have access to (searched 2026-09-08). The server was rebuilt from the spec in
-> `SKILL.md` §5 Block 0. **If the original resurfaces, it is judged against this document** — the
+> `PROJECT_SPEC.md` §5 Block 0. **If the original resurfaces, it is judged against this document** — the
 > implementation that satisfies this contract stays, the other is deleted rather than merged.
 > The suite is now **52 tests** (plus 6 repo-health), not 23; every place that quotes "23 tests"
-> needs updating (`SKILL.md` §5/§17 F8, `VPP_C2C_BUILD_MANUAL.md` Phase 0/1, the Phase 10 numbers slide).
-> *Resolved 2026-09-26: `docs/SKILL.md` and `docs/VPP_C2C_BUILD_MANUAL.md` now quote 52; the numbers slide is still to do.*
+> needs updating (`PROJECT_SPEC.md` §5/§17 F8, `VPP_C2C_BUILD_MANUAL.md` Phase 0/1, the Phase 10 numbers slide).
+> *Resolved 2026-09-26: `docs/PROJECT_SPEC.md` and `docs/VPP_C2C_BUILD_MANUAL.md` now quote 52; the numbers slide is still to do.*
 
 ---
 
@@ -34,7 +34,7 @@ MOCK_DETERMINISTIC=1 python ...      # no noise, no cloud dips — use this in i
 
 Every endpoint **except `/health`** requires a non-empty `api_key` query parameter.
 Missing, empty, or whitespace-only → **HTTP 401**. Any other value is accepted (mock mode:
-"any non-empty string works", `SKILL.md` §5 Block 1 sub-unit A).
+"any non-empty string works", `PROJECT_SPEC.md` §5 Block 1 sub-unit A).
 
 ```json
 {"String": "Invalid token", "_mock": {"source": "mock_server", "site_id": "demo_site_001"}}
@@ -158,18 +158,18 @@ requests, so a long-running soak shows a genuinely drifting SOC rather than a ra
 
 **Phase 1 acceptance, both asserted in the suite:** 0 W at 22:00 · > 3000 W at 13:00.
 
-## 6. Three mismatches between this API and `SKILL.md` §5 Block 3
+## 6. Three mismatches between this API and `PROJECT_SPEC.md` §5 Block 3
 
 Found while rebuilding, on 2026-09-08. The mock follows the **real SolarEdge API** in all three
 cases, because the project's whole premise is that swapping to the real cloud is one ENV var. That
 means **Block 3's spec is what needs the edit — before Gina writes it**, not after.
 
-**Resolved 2026-09-26:** all three are corrected in `docs/SKILL.md` §5 Blocks 2–3 and §8. Kept
+**Resolved 2026-09-26:** all three are corrected in `docs/PROJECT_SPEC.md` §5 Blocks 2–3 and §8. Kept
 here as the reasoning behind the field map.
 
 ### 6.1 Grid and battery sign — the one that will silently corrupt the dashboard
 
-`SKILL.md` Block 3 sub-unit A maps `GRID.currentPower → grid_power_w (+ import / − export)` and
+`PROJECT_SPEC.md` Block 3 sub-unit A maps `GRID.currentPower → grid_power_w (+ import / − export)` and
 `STORAGE.currentPower → battery_power_w (+ charging / − discharging)`, i.e. it expects **signed**
 values. The real API — and therefore this mock — returns **unsigned magnitudes** and encodes the
 direction in the `connections` array.
@@ -184,18 +184,18 @@ Block 3 must derive the sign from `connections`:
 | `{"from": "Storage", "to": "Load"}` | discharging → `battery_power_w` **negative** |
 
 Taking `currentPower` at face value yields a dashboard that reports import while the house is
-exporting. `SKILL.md` itself calls this sign convention "critical".
+exporting. `PROJECT_SPEC.md` itself calls this sign convention "critical".
 
 ### 6.2 Energy units are Wh, not kWh
 
-`SKILL.md` Block 3 sub-unit B says *"Energy values stay in kWh (no conversion needed)."* The real
+`PROJECT_SPEC.md` Block 3 sub-unit B says *"Energy values stay in kWh (no conversion needed)."* The real
 SolarEdge `overview` and `energy` endpoints return **Wh**. `energy_today_kwh` and
 `energy_lifetime_kwh` therefore need **÷ 1000**, not a pass-through, or every energy figure lands
 1000x too large.
 
 ### 6.3 `/energy?timeUnit=DAY` is not hourly
 
-`SKILL.md` Block 2 sub-unit B describes `/energy?timeUnit=DAY` as *"hourly production slots for the
+`PROJECT_SPEC.md` Block 2 sub-unit B describes `/energy?timeUnit=DAY` as *"hourly production slots for the
 day"*. `DAY` granularity returns **one** value — the day's total. Block 2 should request
 `timeUnit=HOUR` if it actually wants the 24 slots. Both are implemented; pick deliberately.
 
@@ -204,7 +204,7 @@ day"*. `DAY` granularity returns **one** value — the day's total. Block 2 shou
 1. Paths, JSON shapes and field names above are **frozen**. Changing one changes this document in
    the same commit, and it is a PM-reviewed PR.
 2. A response is **always** returned — success, 401 or 404 — never a hang or a bare exception.
-   Request timeout on the client side is still Block 1's job (10 s, `SKILL.md` §5 Block 2).
+   Request timeout on the client side is still Block 1's job (10 s, `PROJECT_SPEC.md` §5 Block 2).
 3. `_mock.source == "mock_server"` is present on every response.
 4. `MOCK_DETERMINISTIC=1` makes readings exactly repeatable at a given clock time. Use it in any
    test that asserts a value; the mock's own suite does.

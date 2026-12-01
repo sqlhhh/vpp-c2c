@@ -1,90 +1,44 @@
-# VPP Cloud-to-Cloud Smart Inverter Integration
+# VPP Cloud-to-Cloud Integration
 
-[![CI](https://github.com/sqlhhh/vpp-c2c/actions/workflows/ci.yml/badge.svg)](https://github.com/sqlhhh/vpp-c2c/actions/workflows/ci.yml)
+**Start here with the [illustrated team guide](docs/TEAM_HANDBOOK.md).** Follow one reading from the power station to the dashboard, then open your assignment under [Find your part](#find-your-part). The guide also comes in a [downloadable edition](docs/team_handbook.html?raw=true).
 
-CCNY Grove School of Engineering · Senior Design II · Team 2
+## Try it in five minutes
 
-Every Smart Inverter (SI) manufacturer runs its own cloud with its own API format,
-authentication and field names. A VPP operator aggregating thousands of inverters has no
-standard interface to any of them. **This pipeline is the translation layer**: it pulls data
-from one vendor's cloud over REST, normalizes it to a standard schema, and republishes it to a
-neutral broker over MQTT.
+1. Open the [November 29 experiment](docs/evidence/README.md). Find the command that switched the outlet back on. Compare the first readback with the later one.
+2. From the repository root, run `python reference/walkthrough.py` with Python 3.10 or newer. It works offline with the included data.
+3. Find the reported **28 W → 0 W → 54 W** around the two commands. In the separate one-hour experiment, check that all four delivery counts equal **360**.
 
-> Terminology: this project says **Smart Inverters (SIs)**, never "DERs".
-> Our schema is **aligned with** IEEE 2030.5 and SunSpec — it does not *implement* them.
+## How the pipeline works
 
-## The pipeline
+Our CCNY Senior Design II team tested a question that matters to a virtual power plant operator. Can we read a remote energy device, send it a command, and verify what happened at its outlet? Our bench setup used one EcoFlow DELTA 2 powering a laptop charger.
 
-**Pull** (Blocks 0-5) reads the vendor cloud into the DERMS. **Push** (Block 6 + adapters) sends a
-command back through one adapter interface, so the inverter brand can be chosen after the pipeline
-is built. Lanes are split by protocol.
+![The telemetry path from the DELTA 2 to Grafana, and the separate command path from the operator to the outlet](docs/figures/pipeline.png)
 
-| Block | What | Owner | File |
-|---|---|---|---|
-| 0 | Mock SolarEdge cloud (Flask, `localhost:5000`) | Shaoqin, verified by Ali | `src/mock_server.py` |
-| 1 | Authentication + rate limiting | Gina | `src/auth.py` |
-| 2 | Polling engine (5-min schedule) | Gina | `src/poller.py` |
-| 3 | Normalizer — vendor JSON → standard schema | Gina | `src/normalizer.py` |
-| 4 | MQTT publisher (QoS 1, TLS) | Matthew | `src/mqtt_publisher.py` |
-| 5 | AWS IoT Core → InfluxDB → Grafana | Matthew (broker, `src/mqtt_to_influx.py`), Mahedi (InfluxDB, Grafana, `web/command.html`) | |
-| 6 | Command originator (`POST /command`, safety gate) | Matthew | `src/command_originator.py` |
-| — | Adapter interface + `INVERTER_VENDOR` switch | Shaoqin | `src/adapter.py`, `src/adapter_factory.py` |
-| — | Bridge adapter: our own Raspberry Pi writes a Modbus register | Matthew | `src/bridge_adapter.py`, `pi/bridge.py`, `pi/mock_inverter.py` |
-| — | Mock-cloud adapter: `POST` to our mock server (vendor-cloud shape) | Gina | `src/mock_cloud_adapter.py` |
-| — | SMA adapter (stretch, only if the sandbox works) / Victron (stub) | tbd | `src/sma_adapter.py`, `src/victron_adapter.py` |
-| — | Register map data, setup page, evidence, demo runbook | Ali | `register_maps/solaredge.json`, `docs/setup.md`, `docs/evidence/` |
-| — | Entry point chaining the pull blocks | Shaoqin | `src/pipeline.py` |
+| Path | Follow it through the system | How we check it |
+| --- | --- | --- |
+| **Pull** · Read the station | DELTA 2 → EcoFlow cloud → MQTT collector → normalizer → outbox → local Mosquitto broker → subscriber → InfluxDB → Grafana | Each ten-second record carries a sample ID. We compare produced, acknowledged, stored, and distinct database counts. [Delivery receipt](docs/evidence/soak-20261129-01_account.json) |
+| **Push** · Switch the outlet | Operator → signed REST request → EcoFlow cloud → DELTA 2 AC outlet | The team checks the configuration readback, the reported watts, and the outlet icon on the physical display. [Command timeline](docs/evidence/README.md#command-observations) |
 
-**Contracts** (authoritative over any older document, including the context skill):
-`docs/block0_contract.md` (what the mock returns), `docs/team1_contract.md` §4 (the 11-field
-telemetry schema), `docs/command_contract.md` (the command schema and safety gate).
+## Find your part
 
-**Success criteria:** the pull chain runs for **60 continuous minutes without manual
-intervention** (week 5-6), then the same command lands through two different adapters by flipping
-`INVERTER_VENDOR` (week 10). Due 2026-12-20.
+| Who | Presentation question | What to bring |
+| --- | --- | --- |
+| [Gina](docs/TEAM_HANDBOOK.md#gina--explain-what-a-reading-means) | What does a vendor reading mean? | A three-row field map and one traceable sample ID |
+| [Matthew](docs/TEAM_HANDBOOK.md#matthew--show-how-one-record-reaches-storage) | How do we know a message reached the database? | A delivery sketch and accounting receipt |
+| [Mahedi](docs/TEAM_HANDBOOK.md#mahedi--make-the-chart-tell-the-truth) | What is the difference between an outage and zero watts? | A chart with three annotated samples |
+| [Ali](docs/TEAM_HANDBOOK.md#ali--decide-what-proves-the-device-acted) | What proves the outlet changed state? | An off/on timeline with readbacks and physical observations |
+| [Shaoqin](docs/TEAM_HANDBOOK.md#shaoqin--connect-the-pieces-in-the-demo) | How do telemetry and control fit together? | The integrated five-minute demo |
 
-## Quick start
+Track the handoffs in the [team issues](https://github.com/sqlhhh/vpp-c2c/issues). The [reference guide](reference/README.md) links the runnable components, offline checks and supervised lab procedure. [Original team work](original/) preserves the October baseline, credits, code and design history.
 
-```bash
-git clone <this repo>
-cd vpp-c2c
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env          # fill in values; never commit this file
-pytest tests/ -v             # 58 passed
-```
+## Report outline
 
-Python 3.10 or newer. CI runs on 3.10, so that is the version that decides arguments about
-whether something works.
+| Section | Question to answer | Material to use |
+| --- | --- | --- |
+| 1. Objective and scope | Why does a VPP need a common way to read and control devices? What can we test with one station? | The [team handbook](docs/TEAM_HANDBOOK.md) introduces the problem and the bench setup. |
+| 2. System design | Where does a vendor reading become a common record? How does an outlet command travel back? | Use the diagram above, the [field contract](reference/ecoflow_ref/CONTRACT.md), and Gina’s annotated example. Trace its sample ID through Matthew’s delivery sketch. |
+| 3. Experimental method | What did we measure during the one-hour run? What changed during the separate outage and off/on drill? | Describe the ten-second cadence, the load, and Ali’s verification method using the [experiment notes](docs/evidence/README.md). |
+| 4. Results | Did the scheduled records arrive? How did the station respond? | Show the [hourly delivery counts](docs/evidence/soak-20261129-01_account.json), Mahedi’s [outlet power chart](docs/figures/drill.png), and Ali’s [command observations](docs/evidence/README.md#command-observations). |
+| 5. Limits and next steps | When is the age of a reading unknown? What would establish operation across multiple inverters? | Explain the stale gap, the scope of the [local timing measurement](docs/evidence/soak-20261129-01_latency.json), and the further tests needed for fleet dispatch. |
 
-## Layout
-
-```
-src/      pipeline code, one module per block
-tests/    one test file per block, plus repo guards
-certs/    AWS IoT certificates - git-ignored, never committed
-docs/     block0_contract.md, standards_mapping.md, team1_contract.md,
-          runbook.md, evidence/
-```
-
-## Rules
-
-1. Nothing merges to `main` without a PR, one review, and green CI.
-2. Every block ships with its tests. A block without tests cannot be handed over.
-3. Secrets live in `.env` and `certs/`, both git-ignored. `.env.example` documents every
-   variable with no real values.
-4. Failures are logged, never raised — one uncaught exception ends the 60-minute run.
-5. Evidence goes into `docs/evidence/` as it is produced, not at the end.
-6. No new dependency without PM sign-off.
-
-## Where the plan lives
-
-- **C2C Pipeline Build Guide** — one tab per person: Step 0, files, a worked example on real
-  captured data, "done when", who is waiting on you, dates. This is the task list.
-  https://claude.ai/code/artifact/bcab6a99-ab4f-46b6-b772-d7480c8ae393
-  (Markdown mirror: `docs/build_guide/`)
-- **Team handbook** (background only, superseded for tasks):
-  https://claude.ai/code/artifact/c738fe06-ff6b-464a-beb3-e1d4631714b6
-- **Build manual** — `VPP_C2C_BUILD_MANUAL.md`, Phases 0–10 with acceptance criteria
-- **Context skill** — `vpp-c2c-context` v2, authoritative over the binder; its Block 3 field map
-  and "23 tests" are stale — the contracts above win
+For changes to `main`, open a pull request, get a review from another team member, and wait for green CI. The [team build manual](docs/VPP_C2C_BUILD_MANUAL.md) records the contribution process.

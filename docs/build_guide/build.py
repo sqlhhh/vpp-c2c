@@ -38,7 +38,7 @@ def md_to_html(text):
         out = out.replace(f"<p>MERMAIDBLOCK{i}</p>", f'<pre class="mermaid">{html.escape(b)}</pre>')
     return out
 
-files = sorted(glob.glob("*.md"))
+files = sorted(glob.glob("[0-5]_*.md"))
 sections = []
 for i, f in enumerate(files):
     body = md_to_html(open(f, encoding="utf-8").read())

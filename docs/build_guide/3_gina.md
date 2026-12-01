@@ -1,6 +1,6 @@
 # Gina — REST lane: auth, poller, normalizer, mock-cloud push
 
-You own everything that talks HTTP: the three pull modules (Blocks 1–3) and, in week 7, the mock-cloud push adapter, which is your poller in reverse. Your spec is `docs/block0_contract.md` — **not** the old context skill, which has three errors your code must not inherit (Task 3). Nothing you need is unbuilt; you can start today.
+You own everything that talks HTTP: the three pull modules (Blocks 1–3) and, in week 7, the mock-cloud push adapter, which is your poller in reverse. Your spec is `docs/block0_contract.md` — **not** the earlier project specification, which has three errors your code must not inherit (Task 3). Nothing you need is unbuilt; you can start today.
 
 ## Step 0 · today
 
@@ -45,7 +45,7 @@ Calls three endpoints on a schedule, keeps the last good answer for each, and ha
 
 The interoperability engine: SolarEdge's shape in, the 11-field schema of `docs/team1_contract.md` §4 out. When the vendor changes, this table is the file that changes.
 
-**Three rules the old skill gets wrong — code these, not the skill:**
+**Use these three rules from the corrected interface contract.**
 
 | Rule | What the real API (and the mock) does | What you do |
 | --- | --- | --- |
