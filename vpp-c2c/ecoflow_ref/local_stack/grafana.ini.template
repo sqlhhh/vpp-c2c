@@ -1,0 +1,99 @@
+; Grafana settings for the local stack (127.0.0.1 only).
+; Template: stack.sh start replaces @RUN_DIR@ and writes run/grafana/grafana.ini.
+; Loopback only, anonymous Viewer, and every phone-home option of Grafana 13.3 turned off.
+; The admin password and secret key are read from run/secrets/ ($__file); they are not in this file.
+; Dashboards built on this server show SIMULATED data only.
+
+app_mode = production
+instance_name = ecoflow-ref-local
+
+[paths]
+data = @RUN_DIR@/grafana/data
+logs = @RUN_DIR@/logs
+plugins = @RUN_DIR@/grafana/plugins
+provisioning = @RUN_DIR@/grafana/provisioning
+
+[server]
+protocol = http
+http_addr = 127.0.0.1
+http_port = 13000
+domain = 127.0.0.1
+root_url = http://127.0.0.1:13000/
+enforce_domain = false
+
+[database]
+type = sqlite3
+path = grafana.db
+
+[log]
+mode = file
+level = info
+
+[log.file]
+log_rotate = true
+max_days = 7
+
+[security]
+admin_user = admin
+admin_password = $__file{@RUN_DIR@/secrets/grafana_admin_password}
+secret_key = $__file{@RUN_DIR@/secrets/grafana_secret_key}
+disable_initial_admin_creation = false
+cookie_secure = false
+; phone-home: no avatar lookups at secure.gravatar.com
+disable_gravatar = true
+
+[users]
+allow_sign_up = false
+allow_org_create = false
+
+[auth.anonymous]
+enabled = true
+org_name = Main Org.
+org_role = Viewer
+
+; ---- phone-home and outbound options, all off --------------------------------
+[analytics]
+; usage counters to stats.grafana.org
+reporting_enabled = false
+; Grafana release check against grafana.com
+check_for_updates = false
+; plugin release check against grafana.com
+check_for_plugin_updates = false
+; links to grafana.com feedback forms
+feedback_links_enabled = false
+browser_console_reporter = false
+google_analytics_ua_id =
+google_analytics_4_id =
+google_tag_manager_id =
+rudderstack_write_key =
+rudderstack_data_plane_url =
+application_insights_connection_string =
+posthog_token =
+
+[news]
+; news feed fetched from grafana.com
+news_feed_enabled = false
+
+[snapshots]
+; "Publish to snapshots.raintank.io"
+external_enabled = false
+
+[plugins]
+; plugin catalog installs from grafana.com
+plugin_admin_enabled = false
+; startup plugin downloads and their auto-updates
+preinstall_disabled = true
+preinstall_auto_update = false
+; plugin-signing public key download from grafana.com
+public_key_retrieval_disabled = true
+public_key_retrieval_on_startup = false
+
+[cloud_migration]
+; "Migrate to Grafana Cloud" (grafana.net)
+enabled = false
+
+[log.frontend]
+enabled = false
+
+[live]
+max_connections = 100

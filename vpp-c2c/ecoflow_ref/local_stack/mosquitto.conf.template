@@ -1,0 +1,24 @@
+# Mosquitto settings for the local stack (127.0.0.1 only).
+# Template: stack.sh start replaces @RUN_DIR@ and writes run/mosquitto/mosquitto.conf.
+# Loopback only. Anonymous access is allowed because nothing outside 127.0.0.1 can connect.
+# All traffic on this broker is SIMULATED.
+
+per_listener_settings false
+allow_anonymous true
+
+# The only listener. Defining it stops the default 0.0.0.0:1883 listener.
+listener 18831 127.0.0.1
+protocol mqtt
+
+persistence true
+persistence_location @RUN_DIR@/mosquitto/
+autosave_interval 30
+
+log_dest file @RUN_DIR@/logs/mosquitto.log
+log_type error
+log_type warning
+log_type notice
+log_type information
+connection_messages true
+log_timestamp true
+log_timestamp_format %Y-%m-%dT%H:%M:%S
