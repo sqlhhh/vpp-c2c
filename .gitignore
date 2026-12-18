@@ -1,0 +1,7 @@
+# Created when you follow the README. Never commit these.
+.venv*/
+run-*/
+*.jsonl
+.env
+__pycache__/
+.pytest_cache/
