@@ -1,9 +1,8 @@
 """The swap point - adapter_factory.get_adapter() and the InverterAdapter interface.
 
-mock_cloud_adapter, bridge_adapter and sma_adapter are other people's modules (Gina, Matthew,
-stretch) and are not written yet. The routing tests put a stand-in module into sys.modules
-under the real name, so they test the factory's wiring without anyone stubbing a teammate's
-file in src/. Once the real module lands the stand-in still shadows it here; its own test
+mock_cloud_adapter, bridge_adapter and sma_adapter are not written yet. The routing tests
+put a stand-in module into sys.modules under the real name, so they test the factory's
+wiring without a placeholder file in src/. Once the real module lands the stand-in still shadows it here; its own test
 file is where the real class gets exercised.
 """
 import sys

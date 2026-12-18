@@ -9,9 +9,9 @@ import os
 
 # INVERTER_VENDOR value -> (module in src/, class name)
 ADAPTERS = {
-    "mock_cloud": ("mock_cloud_adapter", "MockCloudAdapter"),  # Gina
-    "bridge": ("bridge_adapter", "BridgeAdapter"),             # Matthew
-    "sma": ("sma_adapter", "SmaAdapter"),                      # stretch
+    "mock_cloud": ("mock_cloud_adapter", "MockCloudAdapter"),  # not written yet
+    "bridge": ("bridge_adapter", "BridgeAdapter"),             # not written yet
+    "sma": ("sma_adapter", "SmaAdapter"),                      # not written yet
     "victron": ("victron_adapter", "VictronAdapter"),          # stub, raises
 }
 

@@ -1,0 +1,11 @@
+# Python dependencies for the whole repo (src/ and ecoflow_ref/).
+
+flask>=3.0              # mock SolarEdge server (src/)
+requests>=2.31          # HTTP to the vendor cloud
+APScheduler>=3.10       # the 5-minute poll schedule (src/)
+python-dotenv>=1.0      # reads .env, keeps secrets out of the repo
+paho-mqtt>=2.0          # MQTT (2.x changed the callback signatures vs 1.x - use CallbackAPIVersion)
+pytest>=8.0             # tests
+
+# Not needed (ecoflow_ref talks to InfluxDB with the standard library):
+# influxdb-client>=1.40

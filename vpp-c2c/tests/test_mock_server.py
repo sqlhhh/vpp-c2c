@@ -1,8 +1,4 @@
-"""Block 0 verification - the mock SolarEdge server.
-
-Every assertion here traces to a bullet in PROJECT_SPEC.md section 5 Block 0 or to an acceptance
-criterion in VPP_C2C_BUILD_MANUAL.md Phase 1. The behaviour they pin down is written up in
-docs/block0_contract.md, which is the document Gina codes Blocks 1-3 against.
+"""Tests for the mock SolarEdge server (src/mock_server.py).
 
 Randomness is switched off (mock_server.DETERMINISTIC) wherever a test asserts a value, so
 a cloud dip can never fail CI. The two tests that DO exercise noise assert on bounds.
@@ -50,7 +46,7 @@ def fresh_battery(monkeypatch):
     monkeypatch.setattr(mock_server, "battery", mock_server.Battery())
 
 
-# ---------------------------------------------------------------- auth (Block 1 contract)
+# ---------------------------------------------------------------- auth
 
 def test_missing_api_key_is_401(client):
     assert client.get(f"/site/{SITE}/currentPowerFlow").status_code == 401
@@ -138,15 +134,15 @@ def test_mock_tag_on_a_404(client):
     assert resp.get_json()["_mock"]["source"] == "mock_server"
 
 
-# -------------------------------------------------------------- solar curve (Phase 1 criteria)
+# -------------------------------------------------------------- solar curve (acceptance checks)
 
 def test_zero_watts_at_2200():
-    """Manual Phase 1 acceptance: 0 W at 22:00."""
+    """Acceptance check: 0 W at 22:00."""
     assert mock_server.solar_power_w(datetime(2026, 9, 8, 22, 0)) == 0.0
 
 
 def test_above_3000_watts_at_1300():
-    """Manual Phase 1 acceptance: >3000 W at 13:00."""
+    """Acceptance check: >3000 W at 13:00."""
     assert mock_server.solar_power_w(datetime(2026, 9, 8, 13, 0)) > 3000.0
 
 
@@ -290,7 +286,7 @@ def test_health_reports_uptime_and_request_count(client):
     assert body["request_count"] >= 2
 
 
-# -------------------------------------------------------- units, for the Block 3 field map
+# -------------------------------------------------------- units, for the normalizer's field map
 
 def test_power_flow_values_are_kilowatts(client, frozen):
     frozen(13, 0)

@@ -5,10 +5,10 @@ They call adapter_factory.get_adapter() and talk to whatever comes back through 
 methods. That is what makes "any brand fits" true: a new vendor is one new subclass plus one
 line in the factory, and nothing else in the repo changes.
 
-Shapes are fixed by the contracts, not by this file:
-  pull()  -> the 11-field reading in docs/team1_contract.md section 4
-  push()  -> takes a docs/command_contract.md section 2 command,
-             returns a section 3 result
+The two methods:
+  pull()  -> returns one reading as an 11-field dict
+  push()  -> takes a command dict ({"command", "value"}) and returns a result dict
+             (success, detail)
 """
 from abc import ABC, abstractmethod
 
@@ -18,11 +18,11 @@ class InverterAdapter(ABC):
 
     @abstractmethod
     def pull(self) -> dict:
-        """Return one reading in the 11-field schema of team1_contract.md section 4."""
+        """Return one reading as an 11-field dict."""
 
     @abstractmethod
     def push(self, command: dict) -> dict:
-        """Accept a command_contract.md command; return a command_contract.md result.
+        """Accept a command dict; return a result dict.
 
         Never raises: a failed write is a result with success false and the reason in detail.
         """

@@ -11,20 +11,19 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 
-# Every variable the pipeline is specified to read. Keep in step with the manual;
-# a block that reads a new ENV var adds it here and to .env.example in the same PR.
+# Every variable the pipeline is specified to read. Code that reads a new ENV var adds it here and to .env.example in the same PR.
 REQUIRED_ENV_VARS = {
-    # Block 0 / 1
+    # data source and auth
     "API_KEY", "API_BASE_URL", "SITE_ID", "RATE_LIMIT_MAX",
-    # Block 2
+    # polling
     "POLL_INTERVAL_MIN", "POLL_INTERVAL_SEC", "DAYLIGHT_START", "DAYLIGHT_END",
-    # Block 4
+    # MQTT
     "MQTT_MODE", "MQTT_TOPIC_ROOT", "MQTT_HOST", "MQTT_PORT",
-    # Block 5 - AWS
+    # AWS IoT
     "AWS_IOT_ENDPOINT", "AWS_ROOT_CA", "AWS_CERT", "AWS_PRIVATE_KEY",
-    # Block 5 - InfluxDB
+    # InfluxDB
     "INFLUX_URL", "INFLUX_TOKEN", "INFLUX_ORG", "INFLUX_BUCKET",
-    # Block 5 - ThingSpeak standby
+    # ThingSpeak standby
     "THINGSPEAK_CHANNEL_ID", "THINGSPEAK_WRITE_API_KEY",
 }
 
@@ -81,5 +80,5 @@ def test_no_secret_is_tracked_by_git():
 
 
 def test_expected_layout_exists():
-    for d in ("src", "tests", "certs", "docs", ".github/workflows"):
+    for d in ("src", "tests", "certs", ".github/workflows"):
         assert (REPO / d).is_dir(), f"missing directory: {d}"

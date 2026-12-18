@@ -1,12 +1,11 @@
-"""Block 0 sub-unit A - mock SolarEdge monitoring API.
+"""Mock SolarEdge monitoring API.
 
 Serves the same URL paths and the same JSON shapes as monitoringapi.solaredge.com,
-so Blocks 1-3 can be built and graded with no vendor account and no hardware. Swapping
-to the real cloud is one ENV var (see docs/block0_contract.md).
+so the poller and normalizer can be built and tested with no vendor account and no
+hardware. Switching to the real cloud is one ENV var.
 
-Behaviour is frozen by docs/block0_contract.md. That document - not this file - is the
-contract Gina codes against. If you change what an endpoint returns, change the contract
-in the same commit.
+tests/test_mock_server.py pins down what each endpoint returns. If you change a reply,
+change those tests in the same commit.
 
 Run:  python src/mock_server.py
 """
@@ -45,7 +44,7 @@ LIFETIME_BASE_WH = 12_450_000.0     # energy produced before today
 
 SITE_ID = os.getenv("MOCK_SITE_ID", "demo_site_001")
 
-# Set MOCK_DETERMINISTIC=1 to drop noise and cloud dips entirely. CI and the Block 1-3
+# Set MOCK_DETERMINISTIC=1 to drop noise and cloud dips entirely. CI and the
 # integration checks use this so a flaky random dip can never fail a test.
 DETERMINISTIC = os.getenv("MOCK_DETERMINISTIC", "0") == "1"
 
@@ -160,7 +159,7 @@ def _mock_tag() -> dict:
 
 
 def require_api_key(view):
-    """Block 1 contract: missing or empty api_key is a 401. Any non-empty value passes."""
+    """Auth check: missing or empty api_key is a 401. Any non-empty value passes."""
     @wraps(view)
     def wrapper(*args, **kwargs):
         key = request.args.get("api_key", "")
@@ -321,7 +320,7 @@ def equipment_list(site_id: str):
 
 @app.route("/health")
 def health():
-    """Not a SolarEdge endpoint. Ours, for the Phase 8 soak. No api_key required."""
+    """Not a SolarEdge endpoint. Ours, for the 60-minute soak test. No api_key required."""
     now = current_time()
     with _lock:
         count = _request_count
