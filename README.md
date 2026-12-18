@@ -1,44 +1,174 @@
-# VPP Cloud-to-Cloud Integration
+# VPP cloud-to-cloud pipeline for the EcoFlow DELTA 2
 
-**Start here with the [illustrated team guide](docs/TEAM_HANDBOOK.md).** Follow one reading from the power station to the dashboard, then open your assignment under [Find your part](#find-your-part). The guide also comes in a [downloadable edition](docs/team_handbook.html?raw=true).
+This code reads live power and battery data from an EcoFlow DELTA 2 through EcoFlow's
+cloud, passes it through a local MQTT broker into InfluxDB, and shows it in Grafana.
+It can also switch the DELTA 2's AC outlet off and on.
 
-## Try it in five minutes
+```
+DELTA 2 -> EcoFlow cloud -> collector -> Mosquitto -> subscriber -> InfluxDB -> Grafana
+```
 
-1. Open the [November 29 experiment](docs/evidence/README.md). Find the command that switched the outlet back on. Compare the first readback with the later one.
-2. From the repository root, run `python reference/walkthrough.py` with Python 3.10 or newer. It works offline with the included data.
-3. Find the reported **28 W → 0 W → 54 W** around the two commands. In the separate one-hour experiment, check that all four delivery counts equal **360**.
+Everything except EcoFlow runs on one laptop (127.0.0.1). We used Ubuntu on WSL2 with
+Python 3.10+.
 
-## How the pipeline works
+## What's in the folder
 
-Our CCNY Senior Design II team tested a question that matters to a virtual power plant operator. Can we read a remote energy device, send it a command, and verify what happened at its outlet? Our bench setup used one EcoFlow DELTA 2 powering a laptop charger.
+```
+README.md          this file
+g2_install.sh      installs Mosquitto, InfluxDB 2 and Grafana (Ubuntu)
+real_session.sh    runs a session with the real DELTA 2
+vpp-c2c/
+  ecoflow_ref/     the pipeline: collector, subscriber, storage, AC control, tests
+    local_stack/   service config, Grafana dashboards, stack.sh (start/stop/status/reset)
+  src/, tests/     an earlier version written against a simulated SolarEdge cloud;
+                   src/adapter.py is the place to plug in another inverter brand
+```
 
-![The telemetry path from the DELTA 2 to Grafana, and the separate command path from the operator to the outlet](docs/figures/pipeline.png)
+Run every command below from this folder (the one with `vpp-c2c/` in it).
 
-| Path | Follow it through the system | How we check it |
-| --- | --- | --- |
-| **Pull** · Read the station | DELTA 2 → EcoFlow cloud → MQTT collector → normalizer → outbox → local Mosquitto broker → subscriber → InfluxDB → Grafana | Each ten-second record carries a sample ID. We compare produced, acknowledged, stored, and distinct database counts. [Delivery receipt](docs/evidence/soak-20261129-01_account.json) |
-| **Push** · Switch the outlet | Operator → signed REST request → EcoFlow cloud → DELTA 2 AC outlet | The team checks the configuration readback, the reported watts, and the outlet icon on the physical display. [Command timeline](docs/evidence/README.md#command-observations) |
+## 1. Install (once)
 
-## Find your part
+```bash
+python3 -m venv .venv_g1
+.venv_g1/bin/pip install -r vpp-c2c/requirements.txt
+sudo bash g2_install.sh
+```
 
-| Who | Presentation question | What to bring |
-| --- | --- | --- |
-| [Gina](docs/TEAM_HANDBOOK.md#gina--explain-what-a-reading-means) | What does a vendor reading mean? | A three-row field map and one traceable sample ID |
-| [Matthew](docs/TEAM_HANDBOOK.md#matthew--show-how-one-record-reaches-storage) | How do we know a message reached the database? | A delivery sketch and accounting receipt |
-| [Mahedi](docs/TEAM_HANDBOOK.md#mahedi--make-the-chart-tell-the-truth) | What is the difference between an outage and zero watts? | A chart with three annotated samples |
-| [Ali](docs/TEAM_HANDBOOK.md#ali--decide-what-proves-the-device-acted) | What proves the outlet changed state? | An off/on timeline with readbacks and physical observations |
-| [Shaoqin](docs/TEAM_HANDBOOK.md#shaoqin--connect-the-pieces-in-the-demo) | How do telemetry and control fit together? | The integrated five-minute demo |
+Keep the venv name `.venv_g1`, because the scripts look for it. `g2_install.sh` leaves
+the system services off. `stack.sh` starts its own copies on ports 18831 (MQTT),
+18086 (InfluxDB) and 13000 (Grafana). Each run folder must be named `run-something`
+and sit in this folder.
 
-Track the handoffs in the [team issues](https://github.com/sqlhhh/vpp-c2c/issues). The [reference guide](reference/README.md) links the runnable components, offline checks and supervised lab procedure. [Original team work](original/) preserves the October baseline, credits, code and design history.
+## 2. Try it without the device (simulated data)
 
-## Report outline
+Set this up in each terminal you use:
 
-| Section | Question to answer | Material to use |
-| --- | --- | --- |
-| 1. Objective and scope | Why does a VPP need a common way to read and control devices? What can we test with one station? | The [team handbook](docs/TEAM_HANDBOOK.md) introduces the problem and the bench setup. |
-| 2. System design | Where does a vendor reading become a common record? How does an outlet command travel back? | Use the diagram above, the [field contract](reference/ecoflow_ref/CONTRACT.md), and Gina’s annotated example. Trace its sample ID through Matthew’s delivery sketch. |
-| 3. Experimental method | What did we measure during the one-hour run? What changed during the separate outage and off/on drill? | Describe the ten-second cadence, the load, and Ali’s verification method using the [experiment notes](docs/evidence/README.md). |
-| 4. Results | Did the scheduled records arrive? How did the station respond? | Show the [hourly delivery counts](docs/evidence/soak-20261129-01_account.json), Mahedi’s [outlet power chart](docs/figures/drill.png), and Ali’s [command observations](docs/evidence/README.md#command-observations). |
-| 5. Limits and next steps | When is the age of a reading unknown? What would establish operation across multiple inverters? | Explain the stale gap, the scope of the [local timing measurement](docs/evidence/soak-20261129-01_latency.json), and the further tests needed for fleet dispatch. |
+```bash
+export PYTHONPATH=vpp-c2c RUN_DIR=$PWD/run-sim
+export MQTT_MODE=local MQTT_HOST=127.0.0.1 MQTT_PORT=18831 MQTT_TOPIC_ROOT=solar/
+export MQTT_CLIENT_ID=ecoflow-ref-publisher STATION_ID=sim-delta2-01
+PY=.venv_g1/bin/python
+```
 
-For changes to `main`, open a pull request, get a review from another team member, and wait for green CI. The [team build manual](docs/VPP_C2C_BUILD_MANUAL.md) records the contribution process.
+Start the services, then the subscriber (terminal 1):
+
+```bash
+bash vpp-c2c/ecoflow_ref/local_stack/stack.sh start
+mkdir -p run-sim/demo
+$PY -m ecoflow_ref.subscriber --run-dir run-sim --ledger run-sim/demo/ledger.sqlite \
+    --log-file run-sim/demo/subscriber.log
+```
+
+When `run-sim/demo/subscriber.log` shows `subscribe`, send 60 simulated readings
+(terminal 2):
+
+```bash
+$PY -m ecoflow_ref.run_local --scenario charge --run demo --count 60 --interval-s 1 \
+    --start now --seed 0 --run-dir run-sim/demo --outbox run-sim/demo/outbox.sqlite \
+    --log-file run-sim/demo/producer.log
+```
+
+Watch it at http://127.0.0.1:13000/d/ecoflow-ref-sim. When the producer exits,
+stop the subscriber with Ctrl+C. Then count what made it to the database and stop
+the services:
+
+```bash
+$PY -m ecoflow_ref.soak_account --run demo --outbox run-sim/demo/outbox.sqlite \
+    --ledger run-sim/demo/ledger.sqlite --interval-s 1 --planned 60 \
+    --influx-config run-sim/secrets/influx.json
+bash vpp-c2c/ecoflow_ref/local_stack/stack.sh stop
+```
+
+`PASS` means every reading sent was stored once. Use a new `--run` name and folder
+for each try. `stack.sh reset` wipes `run-sim` completely.
+
+## 3. Connect the DELTA 2
+
+Make an account on the EcoFlow developer site (developer.ecoflow.com), add the DELTA 2,
+and put your keys in `~/.config/vpp/ecoflow.env` (`chmod 600`, never in the repo):
+
+```
+ECOFLOW_ACCESS_KEY=...
+ECOFLOW_SECRET_KEY=...
+ECOFLOW_SN=...          # the DELTA 2 serial number
+ECOFLOW_API_HOST=       # leave blank for api-a.ecoflow.com (Americas)
+```
+
+Check the connection. This only reads, it changes nothing on the device:
+
+```bash
+PYTHONPATH=vpp-c2c .venv_g1/bin/python -m ecoflow_ref.first_contact --dry-run
+PYTHONPATH=vpp-c2c .venv_g1/bin/python -m ecoflow_ref.first_contact
+```
+
+## 4. Run a session with the DELTA 2
+
+Close the EcoFlow phone app first. Pick a new name each time. `360` readings at 10 s is
+one hour, and `600` is how many seconds to wait for the first data:
+
+```bash
+NAME=real-20270201-01
+bash real_session.sh prep "$NAME" 360 600     # starts the services and the subscriber
+SEED=1 bash real_session.sh live "$NAME" 360 600   # collects; someone stays at the device
+bash real_session.sh finish "$NAME" 360 600   # stops the subscriber and counts
+```
+
+The dashboard is http://127.0.0.1:13000/d/ecoflow-ref-real, and the counts are in
+`run-real/sessions/$NAME/account.json`. Stop the services afterwards with
+`RUN_DIR=$PWD/run-real bash vpp-c2c/ecoflow_ref/local_stack/stack.sh stop`.
+
+## 5. Turn the AC outlet off and on
+
+Plug a load into the AC outlet (we used a laptop charger) so you can see it change.
+Without `--owner-go` the script only prints what it would send:
+
+```bash
+PYTHONPATH=vpp-c2c .venv_g1/bin/python -m ecoflow_ref.control off
+```
+
+To really send it, someone has to be at the device. Give a new file name for the log:
+
+```bash
+PYTHONPATH=vpp-c2c .venv_g1/bin/python -m ecoflow_ref.control off --owner-go \
+    --confirm AC-OUTPUT-OFF --journal ac-off-1.jsonl
+PYTHONPATH=vpp-c2c .venv_g1/bin/python -m ecoflow_ref.control on --owner-go \
+    --confirm AC-OUTPUT-ON --journal ac-on-1.jsonl
+```
+
+It reads the setting back after 3 s and 10 s. The 3 s reading can still show the old
+state, so go by the 10 s one.
+
+## 6. Run the tests
+
+```bash
+cd vpp-c2c
+../.venv_g1/bin/python -m pytest -q ecoflow_ref
+../.venv_g1/bin/python -m pytest -q tests
+```
+
+Run the two folders separately, because both have a file named `test_mqtt_publisher.py`.
+
+## Good to know
+
+- Use the MQTT feed. The HTTP reply stops updating once the EcoFlow app is closed.
+- The DELTA 2 only sends a value when it changes. It has no usable clock, so readings are
+  stamped with the time we received them.
+- The DELTA 2 only works on 2.4 GHz Wi-Fi, and it turns itself off after about 2 hours idle.
+- The EcoFlow docs don't say what to send for AC settings you want to leave alone. We used
+  the values from tolwi/hassio-ecoflow-cloud (xboost=255, out_voltage=-1, out_freq=255).
+  They worked on our unit but they aren't official.
+
+## Team
+
+EE 59867 Senior Design II, The City College of New York, Fall 2026.
+
+- Shaoqin Li: integration and adapters
+- Gina Celentano: data collection and normalization
+- Matthew Rolfo: messaging and the bridge
+- Mahedi Hasan: storage and visualization
+- Ali Abughazaleh: verification and documentation
+
+Advisors: Professors Mohamed Ali and Ahmed Mohamed.
+
+AI tools were used to assist this project, including parts of the code, the
+documentation and the report.
